@@ -1,0 +1,41 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  /* Indicador de foco altamente visible para navegación por teclado (NFR-USAB-1) */
+  :focus-visible {
+    outline: 3px solid #0f5c6e !important;
+    outline-offset: 2px !important;
+  }
+}
+
+.skip-link {
+  position: absolute;
+  top: -60px;
+  left: 16px;
+  background: #0a3d4a;
+  color: #ffffff;
+  padding: 12px 18px;
+  border-radius: 8px;
+  font-weight: 700;
+  z-index: 2000;
+  transition: top 0.15s ease;
+}
+
+.skip-link:focus {
+  top: 12px;
+}
+
+.high-contrast-mode {
+  background-color: #ffffff !important;
+  color: #000000 !important;
+}
+
+.high-contrast-mode :focus-visible {
+  outline: 4px solid #000000 !important;
+}

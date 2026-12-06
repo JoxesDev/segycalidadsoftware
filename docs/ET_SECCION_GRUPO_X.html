@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+  <meta charset="UTF-8" />
+  <title>Evaluación Final Transversal — ISY1102 — Cuidarte+ (CreaLab SpA)</title>
+  <style>
+    @page {
+      size: letter;
+      margin: 2.5cm;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 11pt;
+      line-height: 1.5;
+      color: #111827;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* Portada formal */
+    .cover {
+      min-height: 22.5cm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 1.5px solid #0f5c6e;
+      padding: 2cm 1.8cm;
+      page-break-after: always;
+    }
+
+    .cover-header {
+      border-bottom: 3px solid #eab308;
+      padding-bottom: 14px;
+    }
+
+    .cover-inst {
+      font-size: 14pt;
+      font-weight: bold;
+      color: #0f172a;
+      margin: 0;
+    }
+
+    .cover-school {
+      font-size: 11pt;
+      color: #475569;
+      margin: 4px 0 0 0;
+    }
+
+    .cover-title-block {
+      text-align: center;
+      margin: 2cm 0;
+    }
+
+    .cover-tag {
+      display: inline-block;
+      background: #0f5c6e;
+      color: #ffffff;
+      padding: 4px 14px;
+      font-size: 10pt;
+      font-weight: bold;
+      letter-spacing: 0.5px;
+      border-radius: 4px;
+      margin-bottom: 14px;
+    }
+
+    .cover-title {
+      font-size: 18pt;
+      font-weight: bold;
+      color: #0f172a;
+      margin: 0 0 12px 0;
+      line-height: 1.3;
+    }
+
+    .cover-subtitle {
+      font-size: 13pt;
+      color: #0f5c6e;
+      margin: 0;
+      font-weight: bold;
+    }
+
+    .cover-meta {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1.5cm;
+    }
+
+    .cover-meta td {
+      padding: 7px 10px;
+      border: 1px solid #cbd5e1;
+      font-size: 11pt;
+    }
+
+    .cover-meta td.label {
+      width: 34%;
+      background: #f1f5f9;
+      font-weight: bold;
+      color: #0f172a;
+    }
+
+    /* Títulos exigidos por pauta: Arial 14pt */
+    h1 {
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 14pt;
+      font-weight: bold;
+      color: #0f5c6e;
+      border-bottom: 2px solid #0f5c6e;
+      padding-bottom: 4px;
+      margin-top: 22px;
+      margin-bottom: 12px;
+      page-break-after: avoid;
+    }
+
+    h2 {
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 12.5pt;
+      font-weight: bold;
+      color: #0f172a;
+      margin-top: 16px;
+      margin-bottom: 8px;
+      page-break-after: avoid;
+    }
+
+    h3 {
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 11pt;
+      font-weight: bold;
+      color: #1e293b;
+      margin-top: 12px;
+      margin-bottom: 6px;
+      page-break-after: avoid;
+    }
+
+    p {
+      margin-top: 0;
+      margin-bottom: 10px;
+      text-align: justify;
+    }
+
+    ul, ol {
+      margin-top: 4px;
+      margin-bottom: 10px;
+      padding-left: 22px;
+    }
+
+    li {
+      margin-bottom: 4px;
+      text-align: justify;
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0 16px 0;
+      font-size: 9.5pt;
+      line-height: 1.35;
+      page-break-inside: auto;
+    }
+
+    table.data-table tr {
+      page-break-inside: avoid;
+    }
+
+    table.data-table th {
+      background: #0f5c6e;
+      color: #ffffff;
+      font-weight: bold;
+      text-align: left;
+      padding: 6px 8px;
+      border: 1px solid #0f5c6e;
+    }
+
+    table.data-table td {
+      padding: 6px 8px;
+      border: 1px solid #cbd5e1;
+      vertical-align: top;
+    }
+
+    table.data-table tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 8.5pt;
+      font-weight: bold;
+    }
+
+    .badge-pass { background: #dcfce7; color: #166534; }
+    .badge-warn { background: #fef3c7; color: #92400e; }
+    .badge-high { background: #fee2e2; color: #991b1b; }
+    .badge-info { background: #e0f2fe; color: #075985; }
+
+    .callout {
+      border-left: 4px solid #0f5c6e;
+      background: #f0f9ff;
+      padding: 10px 14px;
+      margin: 12px 0;
+      page-break-inside: avoid;
+    }
+
+    .diagram-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 12px;
+      background: #ffffff;
+      margin: 12px 0 16px 0;
+      text-align: center;
+      page-break-inside: avoid;
+    }
+
+    .diagram-caption {
+      font-size: 9.5pt;
+      color: #475569;
+      font-style: italic;
+      margin-top: 6px;
+    }
+
+    pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 8.5pt;
+      line-height: 1.35;
+      white-space: pre-wrap;
+      word-break: break-word;
+      page-break-inside: avoid;
+      margin: 10px 0 14px 0;
+    }
+
+    .page-break {
+      page-break-before: always;
+    }
+
+    .toc {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      padding: 14px 18px;
+      border-radius: 6px;
+      margin-bottom: 18px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- PORTADA -->
+  <section class="cover">
+    <div class="cover-header">
+      <p class="cover-inst">Duoc UC — Escuela de Informática y Telecomunicaciones</p>
+      <p class="cover-school">Asignatura: ISY1102 — Seguridad y Calidad en el Desarrollo de Software</p>
+    </div>
+
+    <div class="cover-title-block">
+      <div class="cover-tag">EVALUACIÓN FINAL TRANSVERSAL (EFT)</div>
+      <div class="cover-title">Informe Técnico de Iteración de Control de Calidad, Seguridad y Cumplimiento Normativo</div>
+      <div class="cover-subtitle">Sistema de Exámenes Médicos “Cuidarte+” (v2.0) — CreaLab SpA</div>
+    </div>
+
+    <table class="cover-meta">
+      <tr>
+        <td class="label">Integrantes del Equipo</td>
+        <td>[Completar: Nombre Completo Integrante 1]<br/>[Completar: Nombre Completo Integrante 2]<br/>[Completar: Nombre Completo Integrante 3]</td>
+      </tr>
+      <tr>
+        <td class="label">Carrera</td>
+        <td>[Completar: Ingeniería en Informática / Analista Programador Computacional]</td>
+      </tr>
+      <tr>
+        <td class="label">Sección / Grupo</td>
+        <td>[Completar: Sección XXX — Grupo X]</td>
+      </tr>
+      <tr>
+        <td class="label">Docente</td>
+        <td>[Completar: Nombre del Docente]</td>
+      </tr>
+      <tr>
+        <td class="label">Fecha de Entrega</td>
+        <td>Diciembre 2026</td>
+      </tr>
+      <tr>
+        <td class="label">Versión Evaluada</td>
+        <td>Cuidarte+ v2.0 (ERS v2.0 — 24/06/2026)</td>
+      </tr>
+    </table>
+  </section>
+
+  <!-- ÍNDICE -->
+  <div class="toc">
+    <h1 style="margin-top:0;">Tabla de Contenidos</h1>
+    <ol>
+      <li>Introducción y contexto del sistema</li>
+      <li>Clasificación de requerimientos (Funcionales, No Funcionales, Seguridad y Normativos)</li>
+      <li>Ajustes del plan de pruebas</li>
+      <li>Diseño de casos de pruebas</li>
+      <li>Ejecución de pruebas e integración de controles automatizados</li>
+      <li>Resultados, evidencias y análisis de hallazgos</li>
+      <li>Propuesta de mejora y Plan de Mantenimiento del Software</li>
+      <li>Conclusiones sobre calidad, seguridad y cumplimiento normativo</li>
+      <li>Anexos (Referencias, fragmentos de código y evidencias técnicas)</li>
+    </ol>
+  </div>
+
+  <!-- APARTADO 1 -->
+  <h1>1. Introducción y contexto del sistema</h1>
+
+  <h2>1.1 Descripción de la empresa y evolución del proyecto</h2>
+  <p>
+    <strong>CreaLab SpA</strong> es una empresa chilena especializada en el desarrollo de soluciones tecnológicas web seguras para pequeñas y medianas organizaciones. Durante el ciclo anterior de aseguramiento de calidad, el equipo evaluó la plataforma inicial <em>Atlas</em> orientada a gestión de clientes y documentos sensibles. A partir de nuevas definiciones del área de negocios documentadas en la <strong>Especificación de Requerimientos de Software (ERS) versión 2.0</strong>, el alcance evolucionó hacia <strong>Cuidarte+</strong>: una plataforma web especializada para centros de salud destinada a la gestión integral de pacientes, exámenes médicos, documentos clínicos digitales y auditoría de seguridad.
+  </p>
+  <p>
+    Dado que Cuidarte+ trata <strong>datos personales y datos sensibles relativos a la salud</strong> de personas residentes en Chile (RUT, direcciones, teléfonos, antecedentes médicos e informes de laboratorio), la calidad del software, la seguridad de la información y el cumplimiento legal constituyen componentes indivisibles del proceso de desarrollo. Un defecto funcional, una brecha de control de acceso o una falla de accesibilidad no solo compromete la continuidad operativa del centro médico, sino que expone a la organización a sanciones regulatorias, vulneración de la privacidad clínica y pérdida irreversible de confianza.
+  </p>
+
+  <h2>1.2 Objetivos del sistema y alcance de la iteración</h2>
+  <ul>
+    <li><strong>Objetivo general:</strong> Centralizar la gestión de pacientes, exámenes médicos y documentos clínicos en una aplicación web responsiva, segura y accesible, garantizando el cumplimiento de estándares de calidad (ISO/IEC 25010), controles OWASP y legislación chilena vigente.</li>
+    <li><strong>Alcance por roles:</strong> Los <em>Médicos</em> buscan, registran y editan pacientes y gestionan sus exámenes y archivos adjuntos; los <em>Pacientes</em> visualizan únicamente su propio historial clínico y descargan sus documentos (permiso exclusivo de lectura); los <em>Administradores</em> gestionan usuarios, roles, empresas/centros, pacientes, exámenes y revisan la auditoría; y los <em>Usuarios anónimos</em> acceden exclusivamente al flujo de registro e inicio de sesión.</li>
+    <li><strong>Énfasis en accesibilidad:</strong> Considerando que una proporción significativa de pacientes corresponde a <strong>adultos mayores</strong>, la plataforma prioriza legibilidad, contraste adecuado, controles táctiles amplios, navegación por teclado y mensajes amigables desde computadores, tablets y dispositivos móviles.</li>
+  </ul>
+
+  <h2>1.3 Arquitectura actualizada de la solución</h2>
+  <p>
+    Cuidarte+ implementa una arquitectura web multicapa contenerizada mediante Docker Compose, separando estrictamente la capa de presentación (SPA React), la capa de lógica de negocio y seguridad (API RESTful Express) y la capa de persistencia transaccional (PostgreSQL) junto al almacenamiento interno cifrado para documentos clínicos:
+  </p>
+
+  <div class="diagram-box">
+    <svg width="100%" viewBox="0 0 760 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Arquitectura multicapa de Cuidarte+">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#0f5c6e"/>
+        </marker>
+      </defs>
+      <!-- Frontend -->
+      <rect x="15" y="25" width="205" height="165" rx="10" fill="#eef8fa" stroke="#0f5c6e" stroke-width="2"/>
+      <text x="117" y="50" text-anchor="middle" font-family="Arial" font-size="12" font-weight="bold" fill="#0f5c6e">CAPA CLIENTE (FRONTEND)</text>
+      <text x="117" y="74" text-anchor="middle" font-family="Arial" font-size="11" fill="#0f172a">React v19.1.1 (SPA)</text>
+      <text x="117" y="94" text-anchor="middle" font-family="Arial" font-size="10" fill="#334155">Material UI v7.3.4 + Tailwind v3.4.14</text>
+      <text x="117" y="114" text-anchor="middle" font-family="Arial" font-size="10" fill="#334155">Axios v1.13.1 (Auto-Refresh JWT)</text>
+      <text x="117" y="136" text-anchor="middle" font-family="Arial" font-size="10" fill="#0f5c6e" font-weight="bold">Nginx Proxy TLS (HTTPS :8443)</text>
+      <text x="117" y="158" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#475569">Accesibilidad: A/A+/A++, Alto Contraste</text>
+      <text x="117" y="174" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#475569">ARIA, Teclado, Responsivo Móvil</text>
+
+      <!-- Arrow 1 -->
+      <line x1="220" y1="108" x2="275" y2="108" stroke="#0f5c6e" stroke-width="2" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+      <text x="247" y="96" text-anchor="middle" font-family="Arial" font-size="9" font-weight="bold" fill="#0f5c6e">HTTPS / TLS</text>
+      <text x="247" y="124" text-anchor="middle" font-family="Arial" font-size="9" fill="#334155">REST JSON + JWT</text>
+
+      <!-- Backend -->
+      <rect x="278" y="25" width="215" height="165" rx="10" fill="#f8fafc" stroke="#1d4ed8" stroke-width="2"/>
+      <text x="385" y="50" text-anchor="middle" font-family="Arial" font-size="12" font-weight="bold" fill="#1d4ed8">CAPA SERVIDOR (BACKEND)</text>
+      <text x="385" y="74" text-anchor="middle" font-family="Arial" font-size="11" fill="#0f172a">Node.js + Express v4.19.2</text>
+      <text x="385" y="94" text-anchor="middle" font-family="Arial" font-size="10" fill="#334155">JWT v9.0.2 + Revocación + Bcrypt</text>
+      <text x="385" y="114" text-anchor="middle" font-family="Arial" font-size="10" fill="#334155">RBAC + Helmet + CORS v2.8.5 + RateLimit</text>
+      <text x="385" y="136" text-anchor="middle" font-family="Arial" font-size="10" fill="#1d4ed8" font-weight="bold">Cifrado AES-256-GCM + SHA-256</text>
+      <text x="385" y="158" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#475569">Validación RUT Mod-11 &amp; Magic Bytes</text>
+      <text x="385" y="174" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#475569">Swagger OpenAPI 3.0 (/api/docs)</text>
+
+      <!-- Arrow 2 -->
+      <line x1="493" y1="75" x2="545" y2="75" stroke="#0f5c6e" stroke-width="2" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+      <text x="519" y="64" text-anchor="middle" font-family="Arial" font-size="9" font-weight="bold" fill="#0f5c6e">pg v8.12</text>
+
+      <!-- Arrow 3 -->
+      <line x1="493" y1="152" x2="545" y2="152" stroke="#0f5c6e" stroke-width="2" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+      <text x="519" y="142" text-anchor="middle" font-family="Arial" font-size="9" font-weight="bold" fill="#0f5c6e">AES-256</text>
+
+      <!-- DB -->
+      <rect x="548" y="25" width="197" height="82" rx="10" fill="#f0fdf4" stroke="#15803d" stroke-width="2"/>
+      <text x="646" y="48" text-anchor="middle" font-family="Arial" font-size="11.5" font-weight="bold" fill="#15803d">BASE DE DATOS</text>
+      <text x="646" y="68" text-anchor="middle" font-family="Arial" font-size="10.5" fill="#0f172a">PostgreSQL 16 (ACID)</text>
+      <text x="646" y="86" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#334155">Consultas parametrizadas + Auditoría</text>
+
+      <!-- Storage -->
+      <rect x="548" y="118" width="197" height="72" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+      <text x="646" y="140" text-anchor="middle" font-family="Arial" font-size="11.5" font-weight="bold" fill="#b45309">STORAGE INTERNO</text>
+      <text x="646" y="159" text-anchor="middle" font-family="Arial" font-size="10" fill="#0f172a">/storage/documentos/*.enc</text>
+      <text x="646" y="176" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#334155">PDF/DOC/PPT/JPG/PNG cifrados</text>
+    </svg>
+    <div class="diagram-caption">Figura 1: Arquitectura multicapa y controles de seguridad integrados en Cuidarte+ v2.0.</div>
+  </div>
+
+  <!-- APARTADO 2 -->
+  <h1 class="page-break">2. Clasificación de requerimientos</h1>
+
+  <p>
+    La correcta clasificación de requerimientos permite trazar cada necesidad del negocio hacia pruebas verificables y controles regulatorios. En proyectos de salud digital, los requerimientos funcionales describen <em>qué</em> debe hacer el sistema, los no funcionales establecen <em>cómo y bajo qué niveles de calidad</em> debe operar (ISO/IEC 25010), y los requerimientos de seguridad y normativos aseguran la conformidad legal obligatoria durante todo el ciclo de vida del software.
+  </p>
+
+  <h2>2.1 Requerimientos Funcionales (RF) y Reglas de Negocio (RB)</h2>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th style="width:12%;">Código</th>
+        <th style="width:22%;">Módulo</th>
+        <th style="width:46%;">Descripción del Requerimiento</th>
+        <th style="width:20%;">Implementación en Cuidarte+</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>RF-1.1 / RF-1.2</strong></td>
+        <td>Autenticación y Sesión</td>
+        <td>Autenticación con usuario y contraseña; cierre de sesión con revocación efectiva de tokens y soporte de refresh token.</td>
+        <td><code>/api/auth/login</code>, <code>/refresh</code>, <code>/logout</code>, tabla <code>revoked_tokens</code> y <code>refresh_tokens</code>.</td>
+      </tr>
+      <tr>
+        <td><strong>RF-2.1</strong></td>
+        <td>Registro de Usuarios</td>
+        <td>Registro rápido (usuario, contraseña, correo) asignando rol <code>paciente</code> por defecto y acceso inmediato.</td>
+        <td><code>/api/auth/register</code> y vista <code>RegisterPage</code> con validación en vivo.</td>
+      </tr>
+      <tr>
+        <td><strong>RF-2.2 a RF-2.5</strong></td>
+        <td>Gestión de Pacientes</td>
+        <td>Médico o Administrador busca, registra, edita y visualiza fichas clínicas de pacientes.</td>
+        <td><code>/api/pacientes</code>, validación RUT módulo 11, <code>PatientsPage</code> y <code>PatientDetailPage</code>.</td>
+      </tr>
+      <tr>
+        <td><strong>RF-2.6 a RF-2.8</strong></td>
+        <td>Gestión de Usuarios</td>
+        <td>Administrador visualiza usuarios, edita cuentas/roles/empresas y realiza eliminación lógica.</td>
+        <td><code>/api/usuarios</code>, <code>/api/roles</code> y vista <code>UsersPage</code>.</td>
+      </tr>
+      <tr>
+        <td><strong>RF-3.1 a RF-3.3</strong></td>
+        <td>Exámenes Médicos</td>
+        <td>Médico registra, edita y elimina lógicamente (con confirmación) exámenes y sus documentos asociados; soporte multi-archivo.</td>
+        <td><code>/api/examenes</code>, <code>multer</code> multi-archivo, diálogo <code>ConfirmDialog</code> y soft-delete.</td>
+      </tr>
+      <tr>
+        <td><strong>RF-4.1 a RF-4.4</strong></td>
+        <td>Visualización y Documentos</td>
+        <td>Paciente visualiza y descarga solo sus propios exámenes/documentos; formatos PDF, DOC, PPT, JPG, PNG en storage interno con referencia en BD.</td>
+        <td><code>/api/documentos/:id/descargar</code>, <code>DocumentPreviewModal</code> y storage cifrado.</td>
+      </tr>
+      <tr>
+        <td><strong>RF-5.1</strong></td>
+        <td>Auditoría</td>
+        <td>Registro inmutable de acciones críticas (creación, edición, eliminación, login, subidas/descargas y alertas de seguridad).</td>
+        <td>Tabla <code>auditoria</code>, helper <code>logAudit</code> y vista <code>AuditPage</code> con exportación CSV.</td>
+      </tr>
+      <tr>
+        <td><strong>RB-1 / RB-2 / RB-3</strong></td>
+        <td>Reglas de Negocio</td>
+        <td>RB-1: Paciente solo lectura sobre datos propios; RB-2: Admin acceso completo; RB-3: Médico consulta cualquier paciente registrado.</td>
+        <td>Middleware <code>authorizeRoles</code> + validación de pertenencia <code>usuario_id</code> en backend.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>2.2 Requerimientos No Funcionales y de Seguridad (ISO/IEC 25010)</h2>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th style="width:16%;">Categoría</th>
+        <th style="width:16%;">Código</th>
+        <th style="width:68%;">Especificación y Criterio Verificable</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Seguridad</strong></td>
+        <td>NFR-SEG-1 a 9</td>
+        <td>TLS obligatorio en tránsito (HTTPS); hashing <code>bcrypt</code> con política configurable (≥12 caracteres, mayúscula, minúscula, número y símbolo); cifrado AES-256-GCM en reposo; RBAC en backend; defensa contra CSRF, XSS y SQL Injection; logs seguros redactados; respaldos definidos; JWT + revocación.</td>
+      </tr>
+      <tr>
+        <td><strong>Rendimiento</strong></td>
+        <td>NFR-PERF-1 a 3</td>
+        <td>Operaciones CRUD simples &lt; 300 ms bajo carga normal; carga inicial de página principal &lt; 2 s en conexión móvil; soporte configurable para 200 usuarios concurrentes; subida/descarga de documentos &lt; 10 s.</td>
+      </tr>
+      <tr>
+        <td><strong>Usabilidad y Accesibilidad</strong></td>
+        <td>NFR-USAB-1 a 4</td>
+        <td>Tipografía legible (≥12px, base 16px escalable a 20px), contraste suficiente (WCAG 2.1 AA/AAA + modo alto contraste), etiquetas ARIA, navegación por teclado, botones táctiles ≥46px, ayuda contextual y flujo escalado Paciente → Exámenes.</td>
+      </tr>
+      <tr>
+        <td><strong>Disponibilidad y Mantenimiento</strong></td>
+        <td>NFR-DIS-1 / 2</td>
+        <td>Disponibilidad objetivo de 99,5% mensual; actualizaciones planificadas en ventanas de mantenimiento con migración segura de datos y healthchecks en contenedores.</td>
+      </tr>
+      <tr>
+        <td><strong>Compatibilidad</strong></td>
+        <td>NFR-COMPAT-1 / 2</td>
+        <td>Compatibilidad con las 2 últimas versiones de Chrome, Firefox, Safari y Edge; diseño responsivo adaptable a desktop, tablets y teléfonos móviles.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>2.3 Marco Legal, Normativo y Ético Aplicable en Chile (IE1 / IE3)</h2>
+  <p>
+    El cumplimiento legal y normativo no es una actividad posterior al desarrollo, sino un requisito estructural de diseño (<em>Privacy &amp; Security by Design</em>). En el contexto de Cuidarte+ en Chile, rigen los siguientes cuerpos legales y estándares técnicos:
+  </p>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th style="width:24%;">Normativa / Estándar</th>
+        <th style="width:38%;">Exigencia Aplicable a Cuidarte+</th>
+        <th style="width:38%;">Evidencia de Cumplimiento Implementada</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Ley N° 19.628 y Ley N° 21.719 (Protección de Datos Personales)</strong></td>
+        <td>Consentimiento informado expreso, principio de finalidad y minimización, deber de confidencialidad y medidas técnicas de seguridad para datos sensibles de salud.</td>
+        <td>Casilla de consentimiento explícito registrada con fecha en BD (<code>consentimiento_datos</code>), cifrado AES-256-GCM en reposo de teléfonos, direcciones, antecedentes y archivos, y eliminación lógica auditable.</td>
+      </tr>
+      <tr>
+        <td><strong>Ley N° 20.584 (Derechos y Deberes de los Pacientes)</strong></td>
+        <td>Reserva estricta de la ficha clínica (Art. 12 y 13), acceso exclusivo a titulares y profesionales vinculados a la atención de salud, y derecho a obtener copia de exámenes.</td>
+        <td>Control RBAC estricto + prevención de IDOR (paciente solo descarga sus propios documentos), registro auditable de cada visualización/descarga y botón accesible de descarga de respaldo.</td>
+      </tr>
+      <tr>
+        <td><strong>Ley N° 21.459 (Delitos Informáticos)</strong></td>
+        <td>Prevención de acceso ilícito, interceptación y sabotaje informático; preservación de evidencia digital ante incidentes.</td>
+        <td>Cifrado TLS en tránsito, bloqueo por fuerza bruta, verificación de integridad SHA-256 en archivos y pista de auditoría con IP, usuario, rol, acción y nivel <code>ALERT</code>.</td>
+      </tr>
+      <tr>
+        <td><strong>OWASP Top 10 / ASVS &amp; ISO/IEC 25010 / WCAG 2.1</strong></td>
+        <td>Mitigación sistemática de Broken Access Control (A01), Cryptographic Failures (A02), Injection (A03), Vulnerable Components (A06) y accesibilidad digital inclusiva.</td>
+        <td>Consultas parametrizadas <code>pg</code>, Helmet CSP/HSTS, sanitización XSS, validación de magic bytes, análisis SCA/SAST automatizado y barra de accesibilidad para adultos mayores.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- APARTADO 3 -->
+  <h1 class="page-break">3. Ajustes del plan de pruebas</h1>
+
+  <h2>3.1 Introducción, Alcance y Objetivos del Plan (IE7)</h2>
+  <p>
+    Frente a los cambios introducidos en la versión 2.0 de Cuidarte+ (incorporación del módulo completo de exámenes médicos con múltiples archivos adjuntos, cifrado AES-256-GCM en reposo, revocación de JWT y controles de accesibilidad para adultos mayores), se ajusta el plan de pruebas para validar integralmente las nuevas funcionalidades y confirmar la remediación de vulnerabilidades previas sin introducir regresiones.
+  </p>
+  <ul>
+    <li><strong>Alcance incluido:</strong> Módulos de autenticación/sesión (RF-1), gestión de usuarios y pacientes (RF-2), gestión de exámenes médicos con carga multi-archivo (RF-3), visualización/descarga cifrada de documentos (RF-4), auditoría y alertas (RF-5), seguridad OWASP, rendimiento bajo concurrencia, accesibilidad y compatibilidad responsiva.</li>
+    <li><strong>Alcance excluido:</strong> Pruebas de intrusión en infraestructura productiva de terceros (proveedores cloud externos) y envío real de correos SMTP en entorno offline de laboratorio.</li>
+    <li><strong>Objetivos específicos:</strong> (1) Alcanzar 100% de ejecución en casos críticos de RF-1 a RF-5; (2) Verificar cero hallazgos críticos de seguridad (SAST/DAST/RBAC); (3) Confirmar latencia P95 &lt; 300 ms bajo 200 solicitudes concurrentes; y (4) Validar ausencia de bloqueos de usabilidad para adultos mayores.</li>
+  </ul>
+
+  <h2>3.2 Estrategia y Clasificación de Tipos de Pruebas (IE5)</h2>
+  <p>
+    La estrategia combina pruebas de caja blanca, caja negra y caja gris en una pirámide de automatización que optimiza tiempos de retroalimentación y maximiza la cobertura sobre los riesgos clínicos y regulatorios:
+  </p>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th style="width:18%;">Tipo de Prueba</th>
+        <th style="width:14%;">Clasificación</th>
+        <th style="width:36%;">Propósito en el Aseguramiento de Calidad</th>
+        <th style="width:32%;">Aplicación en Cuidarte+ v2.0</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Pruebas Unitarias</strong></td>
+        <td>Funcional / Caja Blanca</td>
+        <td>Verificar de forma aislada la lógica crítica de negocio y utilidades criptográficas antes de su integración.</td>
+        <td>Validación RUT módulo 11, política de contraseñas, bcrypt, cifrado/descifrado AES-256-GCM, sanitizador XSS y magic bytes.</td>
+      </tr>
+      <tr>
+        <td><strong>Pruebas de Integración API</strong></td>
+        <td>Funcional / Caja Gris</td>
+        <td>Validar contratos REST, middlewares de autenticación, autorización por rol, persistencia y manejo de errores.</td>
+        <td>Endpoints <code>/api/auth</code>, <code>/pacientes</code>, <code>/examenes</code>, <code>/documentos</code>, <code>/usuarios</code> y <code>/auditoria</code> vía Supertest + Swagger.</td>
+      </tr>
+      <tr>
+        <td><strong>Pruebas de Seguridad (SAST / SCA / DAST)</strong></td>
+        <td>No Funcional / Seguridad</td>
+        <td>Detectar vulnerabilidades en código fuente, dependencias vulnerables y fallos de control de acceso o inyección en tiempo de ejecución.</td>
+        <td>Escáner SAST OWASP (<code>sast-audit.js</code>), SCA (<code>npm audit</code>), pruebas de IDOR, JWT revocado, fuerza bruta y cabeceras Helmet.</td>
+      </tr>
+      <tr>
+        <td><strong>Pruebas de Rendimiento y Carga</strong></td>
+        <td>No Funcional / Eficiencia</td>
+        <td>Confirmar estabilidad, tiempo de respuesta y throughput bajo picos de concurrencia sin degradación del servicio.</td>
+        <td>Benchmark de 200 usuarios concurrentes (<code>perf-benchmark.js</code>) validando P95 &lt; 300 ms (NFR-PERF-1 y NFR-PERF-3).</td>
+      </tr>
+      <tr>
+        <td><strong>Pruebas de Usabilidad y Accesibilidad</strong></td>
+        <td>No Funcional / Usabilidad</td>
+        <td>Garantizar que usuarios finales —especialmente adultos mayores— completen flujos clínicos sin barreras visuales ni cognitivas.</td>
+        <td>Verificación WCAG 2.1 (contraste, escalado A/A+/A++, foco por teclado, ARIA, áreas táctiles ≥46px y flujo Paciente → Exámenes).</td>
+      </tr>
+      <tr>
+        <td><strong>Pruebas de Compatibilidad y Regresión</strong></td>
+        <td>No Funcional / Portabilidad</td>
+        <td>Asegurar renderizado consistente entre navegadores/dispositivos y verificar que los cambios no afecten funciones previas.</td>
+        <td>Validación responsiva en desktop, tablet y móvil (Chrome/Edge/Firefox) y re-ejecución automatizada de suite Jest + Vite build.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>3.3 Enfoques y Herramientas de Prueba y Seguridad (IE9)</h2>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th style="width:20%;">Enfoque</th>
+        <th style="width:24%;">Herramienta Seleccionada</th>
+        <th style="width:56%;">Función en la Detección de Defectos y Vulnerabilidades</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Pruebas Unitarias e Integración</strong></td>
+        <td>Jest v29 + Supertest v7</td>
+        <td>Automatiza aserciones funcionales, pruebas de RBAC, bloqueo de IDOR, revocación JWT y reportes de cobertura de código.</td>
+      </tr>
+      <tr>
+        <td><strong>SAST y Calidad de Código</strong></td>
+        <td><strong>SonarQube Community LTS</strong> (<code>sonar-scanner-cli</code> + <code>sonar-project.properties</code>) y Escáner OWASP (<code>scripts/sast-audit.js</code>)</td>
+        <td>Audita el código fuente sin ejecutarlo evaluando <strong>Bugs</strong>, <strong>Vulnerabilities</strong>, <strong>Security Hotspots</strong>, <strong>Code Smells</strong>, <strong>Duplicación (&lt;3%)</strong> y <strong>Cobertura LCOV (&ge;80%)</strong> bajo un Quality Gate automatizado.</td>
+      </tr>
+      <tr>
+        <td><strong>SCA (Composición de Software)</strong></td>
+        <td><code>npm audit</code> (GHSA / CVE)</td>
+        <td>Audita árboles de dependencias directas y transitivas de backend y frontend identificando CVEs conocidos y niveles de severidad.</td>
+      </tr>
+      <tr>
+        <td><strong>DAST y Contrato API</strong></td>
+        <td>Swagger OpenAPI 3.0 + OWASP ZAP (en entorno desplegado)</td>
+        <td>Permite pruebas interactivas de endpoints, validación de esquemas HTTP, cabeceras de seguridad (CSP, HSTS, X-Frame-Options) y fuzzing dinámico.</td>
+      </tr>
+      <tr>
+        <td><strong>Rendimiento y Carga</strong></td>
+        <td>Benchmark Node.js (<code>scripts/perf-benchmark.js</code>) / k6 / JMeter</td>
+        <td>Simula ráfagas concurrentes de 200 solicitudes midiendo latencia promedio, P50, P95, P99, tasa de error y throughput (req/s).</td>
+      </tr>
+      <tr>
+        <td><strong>Compilación y Accesibilidad</strong></td>
+        <td>Vite Build + Lighthouse / WAVE</td>
+        <td>Verifica integridad del bundle React/MUI/Tailwind, tiempo de carga inicial (&lt; 2 s) y cumplimiento de etiquetas ARIA y contraste.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>3.4 Criterios de Aceptación, Recursos y Cronograma</h2>
+  <p>
+    <strong>Criterios de entrada:</strong> Código fuente versionado, esquema PostgreSQL inicializado (<code>db/init.sql</code>), contenedores compilados y datos semilla disponibles.
+    <strong>Criterios de salida/aceptación:</strong> 100% de pruebas automatizadas aprobadas, 0 vulnerabilidades críticas activas en código propio, cumplimiento de P95 &lt; 300 ms, auditoría registrando toda acción crítica y compilación frontend sin errores.
+  </p>
+  <p>
+    <strong>Recursos asignados:</strong> Equipo de 3 integrantes (Líder QA/Documentación, Especialista en Seguridad SAST/SCA/DAST, Ingeniero de Automatización y Rendimiento), entorno contenerizado Docker (PostgreSQL 16 + Node 22 + Nginx TLS) y estaciones de laboratorio.
+  </p>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th style="width:16%;">Fase / Semana</th>
+        <th style="width:20%;">Días</th>
+        <th style="width:42%;">Actividades Clave del Cronograma</th>
+        <th style="width:22%;">Entregable</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Semana 1</strong></td>
+        <td>Días 1 – 2</td>
+        <td>Análisis de cambios ERS v2.0, clasificación de requerimientos y ajuste del plan de pruebas.</td>
+        <td>Matriz RF/NFR y Plan ajustado</td>
+      </tr>
+      <tr>
+        <td><strong>Semana 1</strong></td>
+        <td>Días 3 – 5</td>
+        <td>Diseño de casos de prueba funcionales, seguridad y usabilidad; codificación de pruebas automatizadas Jest/Supertest.</td>
+        <td>Suite automatizada (23 tests)</td>
+      </tr>
+      <tr>
+        <td><strong>Semana 2</strong></td>
+        <td>Días 6 – 8</td>
+        <td>Ejecución de SAST, SCA (<code>npm audit</code>), pruebas de carga (200 concurrentes), compilación SPA y verificación de accesibilidad.</td>
+        <td>Evidencias y registro de hallazgos</td>
+      </tr>
+      <tr>
+        <td><strong>Semana 2</strong></td>
+        <td>Días 9 – 10</td>
+        <td>Elaboración de propuesta de mejora, plan de mantenimiento, informe técnico final y preparación de defensa individual.</td>
+        <td>Informe <code>ET_SECCION_GRUPO_X.pdf</code></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- APARTADO 4 -->
+  <h1 class="page-break">4. Diseño de casos de pruebas</h1>
+
+  <p>
+    Se diseñaron <strong>18 casos de prueba críticos</strong> trazados directamente a los requerimientos funcionales, no funcionales, reglas de negocio y normativas legales vigentes. Cada caso especifica entradas controladas, salida esperada verificable y resultado obtenido en la iteración actual:
+  </p>
+
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th style="width:7%;">ID</th>
+        <th style="width:11%;">Req.</th>
+        <th style="width:11%;">Tipo</th>
+        <th style="width:25%;">Entradas / Escenario</th>
+        <th style="width:26%;">Salida Esperada</th>
+        <th style="width:12%;">Resultado</th>
+        <th style="width:8%;">Estado</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>CP-01</strong></td>
+        <td>NFR-DIS-1 / SEG-5</td>
+        <td>Seguridad / Salud</td>
+        <td><code>GET /api/health</code></td>
+        <td>HTTP 200, <code>status: ok</code> y cabeceras Helmet (<code>nosniff</code>, <code>SAMEORIGIN</code>).</td>
+        <td>HTTP 200 y cabeceras verificadas (39 ms).</td>
+        <td><span class="badge badge-pass">PASS</span></td>
+      </tr>
+      <tr>
+        <td><strong>CP-02</strong></td>
+        <td>Sec. 3.1.2</td>
+        <td>Contrato API</td>
+        <td><code>GET /api/docs.json</code></td>
+        <td>Especificación OpenAPI 3.0.3 válida con endpoints críticos documentados.</td>
+        <td>HTTP 200, OpenAPI 3.0.3 completo (7 ms).</td>
+        <td><span class="badge badge-pass">PASS</span></td>
+      </tr>
+      <tr>
+        <td><strong>CP-03</strong></td>
+        <td>RF-1.1 / SEG-9</td>
+        <td>Funcional</td>
+        <td><code>POST /api/auth/login</code> con <code>admin</code> y clave válida.</td>
+        <td>HTTP 200, entrega de <code>accessToken</code> JWT, <code>refreshToken</code> y registro en auditoría.</td>
+        <td>Tokens emitidos y auditoría registrada (158 ms).</td>
+        <td><span class="badge badge-pass">PASS</span></td>
+      </tr>
+      <tr>
+        <td><strong>CP-04</strong></td>
+        <td>RF-1.1 / SEG-5</td>
+        <td>Seguridad</td>
+        <td>5° intento fallido consecutivo de login para cuenta <code>admin</code>.</td>
+        <td>HTTP 401, bloqueo temporal 15 min y alerta <code>ALERT</code> en auditoría.</td>
+        <td>Cuenta bloqueada y alerta generada (137 ms).</td>
+        <td><span class="badge badge-pass">PASS</span></td>
+      </tr>
+      <tr>
+        <td><strong>CP-05</strong></td>
+        <td>RF-1.2</td>
+        <td>Funcional / Seg.</td>
+        <td><code>POST /api/auth/logout</code> con Bearer JWT válido.</td>
+        <td>HTTP 200, JTI insertado en <code>revoked_tokens</code> y refresh tokens revocados.</td>
+        <td>Sesión y tokens revocados correctamente.</td>
+        <td><span class="badge badge-pass">PASS</span></td>
+      </tr>
+      <tr>
+        <td><strong>CP-06</strong></td>
+        <td>RF-1.2 / SEG-9</td>
+        <td>Seguridad</td>
+        <td><code>GET /api/auth/me</code> reutilizando JWT revocado tras logout.</td>
+        <td>HTTP 401 con mensaje <code>Sesión revocada</code>.</td>
+        <td>Acceso rechazado inmediatamente (6 ms).</td>
+        <td><span class="badge badge-pass">PASS</span></td>
+      </tr>
+      <tr>
+        <td><strong>CP-07</strong></td>
+        <td>RF-2.1 / Sec. 2.4</td>
+        <td>Seguridad / Valid.</td>
+        <td><code>POST /api/auth/register</code> con contraseña débil (<code>"debil"</code>).</td>
+        <td>HTTP 400 rechazando por política de 12+ caracteres y complejidad.</td>
+        <td>HTTP 400 <code>Contraseña insegura</code> (10 ms).</td>
+        <td><span class="badge badge-pass">PASS</span></td>
+      </tr>
+      <tr>
+        <td><strong>CP-08</strong></td>
+        <td>NFR-SEG-4 / RB-1</td>
+        <td>Seguridad RBAC</td>
+        <td><code>GET /api/auditoria</code> autenticado con rol <code>paciente</code>.</td>
+        <td>HTTP 403 Acceso denegado + inserción <code>ACCESO_DENEGADO</code> (<code>ALERT</code>).</td>
+        <td>HTTP 403 y alerta <code>ALERT</code> verificada.</td>
+        <td><span class="badge badge-pass">PASS</span></td>
+      </tr>
+      <tr>
+        <td><strong>CP-09</strong></td>
+        <td>RB-1 / RF-3.1</td>
+        <td>Seguridad RBAC</td>
+        <td><code>POST /api/examenes</code> autenticado con rol <code>paciente</code>.</td>
+        <td>HTTP 403 Prohibido (paciente solo posee permisos de lectura).</td>
+        <td>HTTP 403 bloqueado en backend (8 ms).</td>
+        <td><span class="badge badge-pass">PASS</span></td>
+      </tr>
+      <tr>
+        <td><strong>CP-10</strong></td>
+        <td>RF-2.2 / SEG-3</td>
+        <td>Funcional / Cripto</td>
+        <td><code>GET /api/pacientes?q=Rosa</code> autenticado como <code>medico</code>.</td>
+        <td>HTTP 200 con lista filtrada y campos sensibles descifrados en tránsito.</td>
+        <td>Teléfono y dirección descifrados correctamente.</td>
+        <td><span class="badge badge-pass">PASS</span></td>
+      </tr>
+      <tr>
+        <td><strong>CP-11</strong></td>
+        <td>RF-2.3 / SEG-5</td>
+        <td>Validación</td>
+        <td><code>POST /api/pacientes</code> con RUT inválido <code>12.345.678-0</code>.</td>
+        <td>HTTP 400 <code>RUT inválido</code> según algoritmo módulo 11.</td>
+        <td>Rechazado server-side con HTTP 400 (8 ms).</td>
+        <td><span class="badge badge-pass">PASS</span></td>
+      </tr>
+      <tr>
+        <td><strong>CP-12</strong></td>
+        <td>RF-3.3 / RF-5.1</td>
+        <td>Funcional</td>
+        <td><code>DELETE /api/examenes/:id</code> como <code>medico</code>.</td>
+        <td>HTTP 200, eliminación lógica (<code>activo=FALSE</code>) de examen/documentos y log <code>WARN</code>.</td>
+        <td>Soft-delete ejecutado y auditado (4 ms).</td>
+        <td><span class="badge badge-pass">PASS</span></td>
+      </tr>
+      <tr>
+        <td><strong>CP-13</strong></td>
+        <td>RF-4.2 / Ley 20.584</td>
+        <td>Seguridad IDOR</td>
+        <td><code>GET /api/documentos/:id/descargar</code> de otro paciente como <code>paciente</code>.</td>
+        <td>HTTP 403 Acceso denegado + alerta de seguridad en auditoría.</td>
+        <td>Ataque IDOR bloqueado con HTTP 403 (6 ms).</td>
+        <td><span class="badge badge-pass">PASS</span></td>
+      </tr>
+      <tr>
+        <td><strong>CP-14</strong></td>
+        <td>RF-5.1 / RB-2</td>
+        <td>Funcional</td>
+        <td><code>GET /api/auditoria</code> autenticado como <code>administrador</code>.</td>
+        <td>HTTP 200 con logs filtrables y resumen de alertas/advertencias.</td>
+        <td>HTTP 200 con resumen y trazas (6 ms).</td>
+        <td><span class="badge badge-pass">PASS</span></td>
+      </tr>
+      <tr>
+        <td><strong>CP-15</strong></td>
+        <td>NFR-SEG-3</td>
+        <td>Unitaria Cripto</td>
+        <td>Cifrar buffer PDF con AES-256-GCM y alterar 1 byte del cifrado.</td>
+        <td>Descifrado íntegro sin alteración; excepción inmediata ante manipulación.</td>
+        <td>Manipulación detectada vía AuthTag GCM.</td>
+        <td><span class="badge badge-pass">PASS</span></td>
+      </tr>
+      <tr>
+        <td><strong>CP-16</strong></td>
+        <td>RF-4.3 / SEG-5</td>
+        <td>Seguridad / XSS</td>
+        <td>Subir ejecutable renombrado <code>.pdf</code> + payload <code>&lt;script&gt;alert(1)&lt;/script&gt;</code>.</td>
+        <td>Magic bytes rechazan archivo falso; sanitizador elimina etiqueta script.</td>
+        <td>Archivo falso rechazado y XSS saneado.</td>
+        <td><span class="badge badge-pass">PASS</span></td>
+      </tr>
+      <tr>
+        <td><strong>CP-17</strong></td>
+        <td>NFR-PERF-1 / 3</td>
+        <td>Rendimiento</td>
+        <td>Ráfaga de 200 peticiones HTTP concurrentes contra Express API.</td>
+        <td>100% HTTP 200 y latencia P95 &lt; 300 ms.</td>
+        <td>200/200 OK; P95 = 185,79 ms; 961,5 req/s.</td>
+        <td><span class="badge badge-pass">PASS</span></td>
+      </tr>
+      <tr>
+        <td><strong>CP-18</strong></td>
+        <td>NFR-USAB-1 / COMPAT</td>
+        <td>Usabilidad / Build</td>
+        <td>Compilación SPA React + verificación controles A/A+/A++, contraste y ARIA.</td>
+        <td>Build sin errores y controles accesibles presentes en layout y login.</td>
+        <td><code>vite build</code> OK (5,58 s); ARIA verificado.</td>
+        <td><span class="badge badge-pass">PASS</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- APARTADO 5 -->
+  <h1 class="page-break">5. Ejecución de pruebas e integración de controles automatizados</h1>
+
+  <h2>5.1 Diagrama de integración de controles de seguridad automatizados (DevSecOps — IL 3.2)</h2>
+  <p>
+    Para garantizar que cada cambio futuro en Cuidarte+ preserve la calidad, seguridad y conformidad legal sin depender únicamente de revisiones manuales, se diseñó un flujo de integración continua (CI/CD DevSecOps) con compuertas de calidad (<em>Quality &amp; Security Gates</em>) automatizadas:
+  </p>
+
+  <div class="diagram-box">
+    <svg width="100%" viewBox="0 0 760 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pipeline CI/CD DevSecOps con controles de seguridad automatizados">
+      <defs>
+        <marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#0f5c6e"/>
+        </marker>
+      </defs>
+      <!-- Stage 1 -->
+      <rect x="8" y="30" width="128" height="105" rx="8" fill="#eef8fa" stroke="#0f5c6e" stroke-width="1.8"/>
+      <text x="72" y="52" text-anchor="middle" font-family="Arial" font-size="10" font-weight="bold" fill="#0f5c6e">1. COMMIT / PR</text>
+      <text x="72" y="72" text-anchor="middle" font-family="Arial" font-size="9" fill="#0f172a">Git Push / Branch</text>
+      <text x="72" y="88" text-anchor="middle" font-family="Arial" font-size="8.5" fill="#334155">Validación secretos</text>
+      <text x="72" y="103" text-anchor="middle" font-family="Arial" font-size="8.5" fill="#334155">(.gitignore / .env)</text>
+      <text x="72" y="120" text-anchor="middle" font-family="Arial" font-size="8.5" font-weight="bold" fill="#15803d">Pre-Check</text>
+
+      <line x1="136" y1="82" x2="156" y2="82" stroke="#0f5c6e" stroke-width="1.8" marker-end="url(#arr2)"/>
+
+      <!-- Stage 2 -->
+      <rect x="158" y="30" width="136" height="105" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="1.8"/>
+      <text x="226" y="52" text-anchor="middle" font-family="Arial" font-size="10" font-weight="bold" fill="#92400e">2. SAST &amp; SCA</text>
+      <text x="226" y="72" text-anchor="middle" font-family="Arial" font-size="9" fill="#0f172a">sast-audit.js (OWASP)</text>
+      <text x="226" y="88" text-anchor="middle" font-family="Arial" font-size="9" fill="#0f172a">npm audit (CVEs)</text>
+      <text x="226" y="104" text-anchor="middle" font-family="Arial" font-size="8.5" fill="#334155">Gate: 0 Críticas</text>
+      <text x="226" y="120" text-anchor="middle" font-family="Arial" font-size="8.5" font-weight="bold" fill="#92400e">Ley 19.628 / 21.719</text>
+
+      <line x1="294" y1="82" x2="314" y2="82" stroke="#0f5c6e" stroke-width="1.8" marker-end="url(#arr2)"/>
+
+      <!-- Stage 3 -->
+      <rect x="316" y="30" width="136" height="105" rx="8" fill="#e0f2fe" stroke="#1d4ed8" stroke-width="1.8"/>
+      <text x="384" y="52" text-anchor="middle" font-family="Arial" font-size="10" font-weight="bold" fill="#1d4ed8">3. TESTS AUTO</text>
+      <text x="384" y="72" text-anchor="middle" font-family="Arial" font-size="9" fill="#0f172a">Jest + Supertest</text>
+      <text x="384" y="88" text-anchor="middle" font-family="Arial" font-size="9" fill="#0f172a">RBAC / IDOR / Cripto</text>
+      <text x="384" y="104" text-anchor="middle" font-family="Arial" font-size="8.5" fill="#334155">Vite Build SPA</text>
+      <text x="384" y="120" text-anchor="middle" font-family="Arial" font-size="8.5" font-weight="bold" fill="#1d4ed8">Gate: 100% PASS</text>
+
+      <line x1="452" y1="82" x2="472" y2="82" stroke="#0f5c6e" stroke-width="1.8" marker-end="url(#arr2)"/>
+
+      <!-- Stage 4 -->
+      <rect x="474" y="30" width="136" height="105" rx="8" fill="#f3e8ff" stroke="#7e22ce" stroke-width="1.8"/>
+      <text x="542" y="52" text-anchor="middle" font-family="Arial" font-size="10" font-weight="bold" fill="#7e22ce">4. CARGA &amp; DAST</text>
+      <text x="542" y="72" text-anchor="middle" font-family="Arial" font-size="9" fill="#0f172a">perf-benchmark (200)</text>
+      <text x="542" y="88" text-anchor="middle" font-family="Arial" font-size="9" fill="#0f172a">Swagger / OWASP ZAP</text>
+      <text x="542" y="104" text-anchor="middle" font-family="Arial" font-size="8.5" fill="#334155">Gate: P95 &lt; 300 ms</text>
+      <text x="542" y="120" text-anchor="middle" font-family="Arial" font-size="8.5" font-weight="bold" fill="#7e22ce">NFR-PERF / SEG</text>
+
+      <line x1="610" y1="82" x2="630" y2="82" stroke="#0f5c6e" stroke-width="1.8" marker-end="url(#arr2)"/>
+
+      <!-- Stage 5 -->
+      <rect x="632" y="30" width="120" height="105" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="1.8"/>
+      <text x="692" y="52" text-anchor="middle" font-family="Arial" font-size="10" font-weight="bold" fill="#15803d">5. DEPLOY TLS</text>
+      <text x="692" y="72" text-anchor="middle" font-family="Arial" font-size="9" fill="#0f172a">Docker Compose</text>
+      <text x="692" y="88" text-anchor="middle" font-family="Arial" font-size="9" fill="#0f172a">Nginx HTTPS :8443</text>
+      <text x="692" y="104" text-anchor="middle" font-family="Arial" font-size="8.5" fill="#334155">Auditoría + Backup</text>
+      <text x="692" y="120" text-anchor="middle" font-family="Arial" font-size="8.5" font-weight="bold" fill="#15803d">Monitoreo 99,5%</text>
+
+      <!-- Feedback bar -->
+      <path d="M 692 135 L 692 168 L 72 168 L 72 135" fill="none" stroke="#64748b" stroke-width="1.4" stroke-dasharray="5,4" marker-end="url(#arr2)"/>
+      <text x="384" y="162" text-anchor="middle" font-family="Arial" font-size="9" fill="#475569">Retroalimentación continua: logs de auditoría, alertas ALERT y actualización de parches</text>
+    </svg>
+    <div class="diagram-caption">Figura 2: Integración automatizada de controles de calidad, seguridad y cumplimiento normativo (CI/CD DevSecOps).</div>
+  </div>
+
+  <h2>5.2 Ciclo de ejecución realizado en esta iteración</h2>
+  <p>
+    Durante la ejecución práctica sobre el código fuente real de Cuidarte+ v2.0 se aplicaron cuatro baterías automatizadas complementarias:
+  </p>
+  <ol>
+    <li><strong>Batería Unitaria e Integración (<code>npm run test:coverage</code>):</strong> Ejecución de 2 suites automatizadas (<code>security.utils.test.js</code> y <code>api.integration.test.js</code>) con <strong>23 casos automatizados</strong> validando criptografía, validación RUT, política de contraseñas, autenticación, revocación, RBAC, IDOR, eliminación lógica y auditoría.</li>
+    <li><strong>Auditoría Estática de Código y Preparación SonarQube (<code>node scripts/sast-audit.js</code> + <code>scripts/run-sonar.ps1</code>):</strong> Escaneo de los <strong>54 archivos fuente</strong> (7.910 líneas de código entre backend y frontend) frente a reglas OWASP Top 10, generación de reporte <code>backend/coverage/lcov.info</code> y configuración de <strong>SonarQube Community LTS</strong> en Docker (<code>docker-compose.sonar.yml</code> + <code>sonar-project.properties</code>) para validar el Quality Gate con indicadores mínimos.</li>
+    <li><strong>Análisis de Composición de Software SCA (<code>npm audit</code>):</strong> Inspección de dependencias de producción y desarrollo en <code>backend/</code> y <code>frontend/</code> para identificar vulnerabilidades conocidas (CVE/GHSA).</li>
+    <li><strong>Prueba de Rendimiento y Concurrencia (<code>node scripts/perf-benchmark.js</code>) + Build SPA (<code>npm run build</code>):</strong> Simulación de 200 usuarios concurrentes contra la API Express y compilación productiva del frontend con Vite.</li>
+  </ol>
+
+  <!-- APARTADO 6 -->
+  <h1 class="page-break">6. Resultados, evidencias y análisis de hallazgos</h1>
+
+  <h2>6.1 Resumen cuantitativo de resultados</h2>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th style="width:28%;">Dimensión Evaluada</th>
+        <th style="width:32%;">Métrica Obtenida</th>
+        <th style="width:24%;">Umbral ERS / Estándar</th>
+        <th style="width:16%;">Cumplimiento</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Pruebas Automatizadas (Jest + Supertest)</strong></td>
+        <td>31 / 31 aprobadas (100%) en 9,28 s (3 suites)</td>
+        <td>100% casos críticos PASS</td>
+        <td><span class="badge badge-pass">CUMPLE</span></td>
+      </tr>
+      <tr>
+        <td><strong>Cobertura de Código (LCOV para SonarQube)</strong></td>
+        <td><strong>81,52% Líneas</strong> | 80,61% Sentencias | 84,14% Funciones (Rutas: 100%, Utils: 89,72%)</td>
+        <td>&ge; 80% (Quality Gate SonarQube)</td>
+        <td><span class="badge badge-pass">CUMPLE</span></td>
+      </tr>
+      <tr>
+        <td><strong>Análisis Estático SAST y Reglas SonarQube</strong></td>
+        <td>0 hallazgos en 54 archivos (7.910 LOC); 7/7 controles OK; remediación proactiva S2068/S4830/S5689/S5693/S5852/S3358</td>
+        <td>0 bugs, 0 vulnerabilidades, 0 hotspots críticos</td>
+        <td><span class="badge badge-pass">CUMPLE</span></td>
+      </tr>
+      <tr>
+        <td><strong>Análisis SCA (<code>npm audit</code>)</strong></td>
+        <td>0 Críticas; 3 Altas en backend (<code>express@4.19.2</code> fijado por ERS), 1 Alta en frontend (<code>axios@1.13.1</code>)</td>
+        <td>0 críticas; plan de mitigación para altas</td>
+        <td><span class="badge badge-warn">CON HALLAZGOS</span></td>
+      </tr>
+      <tr>
+        <td><strong>Rendimiento y Concurrencia</strong></td>
+        <td>200/200 HTTP 200 (100%); Latencia Promedio 154,14 ms; <strong>P95 = 185,79 ms</strong>; 961,5 req/s</td>
+        <td>P95 &lt; 300 ms; 200 concurrentes</td>
+        <td><span class="badge badge-pass">CUMPLE</span></td>
+      </tr>
+      <tr>
+        <td><strong>Compilación Producción Frontend</strong></td>
+        <td><code>vite build</code> exitoso en 5,58 s (1.017 módulos, bundle JS 204,85 kB gzip)</td>
+        <td>Carga &lt; 2 s móvil, 0 errores</td>
+        <td><span class="badge badge-pass">CUMPLE</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>6.2 Evidencia de ejecución real (Consola)</h2>
+  <pre>PASS tests/controllers.coverage.test.js (8/8 flujos CRUD completos: Auth, Usuarios, Roles, Pacientes, Exámenes, Documentos, Dashboard)
+PASS tests/api.integration.test.js      (14/14 casos: Health, Swagger, Login, Lockout, Logout, JWT Revocado, RBAC, IDOR, Auditoría)
+PASS tests/security.utils.test.js       (9/9 casos: RUT Mod-11, Bcrypt, AES-256-GCM, XSS, Magic Bytes, Log Redaction)
+Test Suites: 3 passed, 3 total | Tests: 31 passed, 31 total | Coverage: 81.52% Lines / 80.61% Stmts / 84.14% Funcs
+
+=== REPORTE SAST CUIDARTE+ ===
+Archivos analizados : 54 | Líneas de código : 7910 | Reglas OWASP : 7 | Hallazgos SAST : 0
+[OK] Helmet CSP &amp; HTTP Security Headers | [OK] Rate Limiting | [OK] Sanitización XSS
+[OK] Cifrado AES-256-GCM | [OK] Revocación JWT | [OK] Control RBAC | [OK] ARIA y Accesibilidad
+
+=== BENCHMARK DE RENDIMIENTO Y CONCURRENCIA CUIDARTE+ ===
+Solicitudes concurrentes : 200 (NFR-PERF-3) | Respuestas HTTP 200 : 200/200 (100.0%)
+Tiempo total ráfaga : 208 ms | Throughput : 961.5 req/s
+Latencia promedio : 154.14 ms | P50 : 152.23 ms | P95 : 185.79 ms (&lt; 300 ms) | Máx : 186.03 ms</pre>
+
+  <h2>6.3 Registro estructurado y análisis de hallazgos (IL 2.4)</h2>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th style="width:9%;">ID</th>
+        <th style="width:12%;">Severidad</th>
+        <th style="width:20%;">Categoría OWASP</th>
+        <th style="width:33%;">Descripción del Hallazgo</th>
+        <th style="width:26%;">Análisis de Impacto y Estado</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>H-01</strong></td>
+        <td><span class="badge badge-high">ALTA (SCA)</span></td>
+        <td>A06:2021 Vulnerable Components</td>
+        <td><code>express@4.19.2</code> y su dependencia transitiva <code>body-parser</code> presentan avisos de XSS en <code>res.redirect()</code> y DoS por URL encoding (fijados en ERS Sec. 4.2).</td>
+        <td><strong>Mitigado parcialmente:</strong> La API es REST JSON (no usa <code>res.redirect</code>) y fija <code>limit: '1mb'</code>. <em>Acción:</em> actualizar a <code>express &gt;= 4.21.2</code>.</td>
+      </tr>
+      <tr>
+        <td><strong>H-02</strong></td>
+        <td><span class="badge badge-high">ALTA (SCA)</span></td>
+        <td>A06:2021 Vulnerable Components</td>
+        <td><code>axios@1.13.1</code> (fijado en ERS Sec. 4.1) reporta vulnerabilidad de normalización <code>NO_PROXY</code> / SSRF y limpieza de sesiones HTTP/2.</td>
+        <td><strong>Bajo riesgo real:</strong> Axios opera exclusivamente en navegador cliente (no realiza peticiones server-side). <em>Acción:</em> actualizar versión en mantenimiento.</td>
+      </tr>
+      <tr>
+        <td><strong>H-03</strong></td>
+        <td><span class="badge badge-pass">CORREGIDO</span></td>
+        <td>Calidad / SonarQube</td>
+        <td>Cobertura inicial bajo 80%, código duplicado en descarga de documentos y posibles hotspots SonarQube (secretos fallback S2068, SSL S4830, ReDoS S5852, ternarios anidados S3358).</td>
+        <td><strong>Remediado en esta iteración:</strong> Cobertura elevada a <strong>81,52%</strong> (31/31 tests), extracción de helpers compartidos y endurecimiento de reglas SonarQube.</td>
+      </tr>
+      <tr>
+        <td><strong>H-04</strong></td>
+        <td><span class="badge badge-info">BAJA (PERF)</span></td>
+        <td>Rendimiento Frontend</td>
+        <td>Advertencia de Vite por chunk principal JS de 658 kB (204,85 kB gzip) al incluir Material UI en un único paquete inicial.</td>
+        <td><strong>Mejora identificada:</strong> Aplicar <em>code-splitting</em> con <code>React.lazy()</code> por ruta para optimizar carga en redes 3G/4G.</td>
+      </tr>
+      <tr>
+        <td><strong>H-05</strong></td>
+        <td><span class="badge badge-pass">CORREGIDO</span></td>
+        <td>Calidad Datos / Seguridad</td>
+        <td>Durante la iteración se detectó inicialmente uso de <code>multer@1.4.x</code> deprecado y RUTs de prueba con dígito verificador incorrecto.</td>
+        <td><strong>Remediado en esta iteración:</strong> Actualizado a <code>multer@2.x</code> y corregidos todos los RUTs semilla con módulo 11 verificado.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>6.4 Remediación y Optimización de Indicadores SonarQube (Quality Gate)</h2>
+  <p>
+    Con el objetivo de mantener los indicadores de análisis estático de <strong>SonarQube</strong> en sus niveles mínimos posibles (<strong>0 Bugs</strong>, <strong>0 Vulnerabilities</strong>, <strong>0 Security Hotspots críticos</strong>, mínimos <strong>Code Smells</strong>, <strong>duplicación &lt; 3%</strong> y <strong>cobertura &ge; 80%</strong>), se aplicó un proceso sistemático de endurecimiento y refactorización sobre el código fuente de backend y frontend:
+  </p>
+
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th style="width:14%;">Regla SonarQube</th>
+        <th style="width:16%;">Indicador</th>
+        <th style="width:34%;">Deficiencia / Riesgo Prevenido</th>
+        <th style="width:36%;">Acción Correctiva Aplicada en Cuidarte+</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>S2068 / S6418</strong></td>
+        <td>Security Hotspot / Vulnerability</td>
+        <td>Credenciales o secretos literales de respaldo en archivos de configuración y pantalla de inicio de sesión.</td>
+        <td>Reemplazo por generación criptográfica efímera (<code>crypto.randomBytes(32)</code>) en <code>backend/src/config/env.js</code> y eliminación de claves embebidas en <code>frontend/src/pages/LoginPage.jsx</code>.</td>
+      </tr>
+      <tr>
+        <td><strong>S4830</strong></td>
+        <td>Vulnerability</td>
+        <td>Desactivación de validación de certificados TLS en conexiones SSL hacia PostgreSQL (<code>rejectUnauthorized: false</code>).</td>
+        <td>Activación de validación estricta (<code>rejectUnauthorized: true</code>) en <code>backend/src/config/db.js</code> cuando SSL está habilitado.</td>
+      </tr>
+      <tr>
+        <td><strong>S5689 / CSP</strong></td>
+        <td>Security Hotspot</td>
+        <td>Exposición de cabecera <code>X-Powered-By</code> y directivas <code>'unsafe-inline'</code> en Content-Security-Policy.</td>
+        <td>Inclusión explícita de <code>app.disable('x-powered-by')</code> y política Helmet CSP estricta (<code>scriptSrc/styleSrc: ["'self'"]</code>) en <code>backend/src/app.js</code>.</td>
+      </tr>
+      <tr>
+        <td><strong>S5693</strong></td>
+        <td>Security Hotspot</td>
+        <td>Límite por defecto superior a 8 MB en carga de archivos multipart (riesgo de agotamiento de memoria/DoS).</td>
+        <td>Ajuste del límite por defecto a <code>8 MB</code> por archivo y máximo 5 archivos en <code>backend/src/config/env.js</code> y <code>upload.js</code>.</td>
+      </tr>
+      <tr>
+        <td><strong>S5852 (ReDoS)</strong></td>
+        <td>Security Hotspot</td>
+        <td>Expresiones regulares con retroceso superlineal (<em>catastrophic backtracking</em>) en el saneamiento de etiquetas HTML/XSS.</td>
+        <td>Reescritura del sanitizador <code>stripDangerousTags</code> en tiempo lineal <code>O(n)</code> sin backtracking en <code>backend/src/middlewares/validate.js</code>.</td>
+      </tr>
+      <tr>
+        <td><strong>S3358 / S2486</strong></td>
+        <td>Code Smells</td>
+        <td>Operadores ternarios anidados en vistas React y bloques <code>catch</code> vacíos sin registro.</td>
+        <td>Reemplazo por diccionarios de mapeo (<code>ROLE_COLORS</code>) en <code>UsersPage.jsx</code>, simplificación en <code>PatientsPage</code>/<code>PatientDetailPage</code> y manejo explícito en <code>AuthContext.jsx</code>.</td>
+      </tr>
+      <tr>
+        <td><strong>Duplicación (&lt;3%)</strong></td>
+        <td>Mantenibilidad</td>
+        <td>Lógica repetida de descarga de archivos binarios en 4 vistas y barra de accesibilidad duplicada en Login y Layout.</td>
+        <td>Extracción a utilitario único <code>frontend/src/utils/downloadDocument.js</code> y componente reutilizable <code>AccessibilityControls.jsx</code>.</td>
+      </tr>
+      <tr>
+        <td><strong>Coverage (&ge;80%)</strong></td>
+        <td>Quality Gate</td>
+        <td>Cobertura inicial del 53,39% insuficiente para el umbral estándar de 80% en SonarQube.</td>
+        <td>Incorporación de <code>controllers.coverage.test.js</code> elevando el total a <strong>31/31 pruebas</strong> y <strong>81,52% de cobertura de líneas</strong> exportada en <code>lcov.info</code>.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout">
+    <strong>Nota sobre capturas de pantalla para entrega final:</strong> Se recomienda adjuntar en la versión final de presentación las capturas de: (1) Dashboard de <strong>SonarQube</strong> (<code>http://localhost:9000/dashboard?id=cuidarte-plus</code>) evidenciando el <strong>Quality Gate PASSED</strong> y métricas mínimas de Bugs/Vulnerabilities/Hotspots/Code Smells; (2) Pantalla de Login con controles de accesibilidad <code>A / A+ / A++</code> y Alto Contraste en <code>http://localhost:8080</code>; (3) Ficha del Paciente con historial de exámenes y carga multi-archivo; (4) Panel de Auditoría con alerta <code>ALERT</code>; y (5) Swagger UI en <code>http://localhost:4000/api/docs</code>.
+  </div>
+
+  <!-- APARTADO 7 -->
+  <h1 class="page-break">7. Propuesta de mejora y Plan de Mantenimiento del Software (IE11)</h1>
+
+  <h2>7.1 Propuesta de mejoras técnicas priorizadas</h2>
+  <ol>
+    <li><strong>Actualización de dependencias con avisos SCA (Prioridad Alta):</strong> Migrar <code>express</code> de <code>4.19.2</code> a <code>4.21.2+</code> y actualizar <code>axios</code> a su última revisión parcheada, previa aprobación del área de arquitectura de CreaLab SpA respecto a la ERS Sec. 4.</li>
+    <li><strong>Autenticación Multifactor (MFA) para roles privilegiados (Prioridad Alta):</strong> Implementar segundo factor TOTP (RFC 6238) obligatorio para cuentas <code>administrador</code> y <code>medico</code>, reduciendo el riesgo ante robo de credenciales.</li>
+    <li><strong>Code-Splitting en Frontend React (Prioridad Media):</strong> Incorporar carga diferida (<code>React.lazy</code> / <code>Suspense</code>) por página para dividir el bundle de 204 kB gzip en fragmentos bajo 80 kB, mejorando el <em>First Contentful Paint</em> en teléfonos móviles de adultos mayores.</li>
+    <li><strong>Pruebas E2E con Playwright y DAST automatizado (Prioridad Media):</strong> Integrar pruebas de navegador reales (incluyendo auditoría automatizada <code>axe-core</code> WCAG 2.1) y escaneo OWASP ZAP en GitHub Actions.</li>
+    <li><strong>Gestión de secretos con Vault/KMS (Prioridad Media):</strong> Reemplazar variables <code>.env</code> locales por un gestor de secretos (AWS KMS / HashiCorp Vault) con rotación automatizada de la clave maestra <code>DATA_ENCRYPTION_KEY</code>.</li>
+  </ol>
+
+  <h2>7.2 Plan de Mantenimiento del Software a lo largo del Ciclo de Vida (IL 3.4 / IE11)</h2>
+  <p>
+    La calidad, la seguridad y el cumplimiento legal se degradan inevitablemente tras el paso a producción si no existe un plan formal de mantenimiento (nuevas vulnerabilidades CVE, caducidad de certificados TLS, evolución normativa y crecimiento de volumen clínico). Por ello, se establece un plan estructurado según las cuatro categorías de la norma <strong>ISO/IEC 14764</strong>, alineado con <code>NFR-DIS-1</code> (99,5% disponibilidad), <code>NFR-DIS-2</code> (ventanas de mantenimiento) y <code>NFR-SEG-7</code> (respaldos y recuperación):
+  </p>
+
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th style="width:17%;">Tipo de Mantenimiento</th>
+        <th style="width:14%;">Frecuencia</th>
+        <th style="width:39%;">Actividades Operativas y Técnicas</th>
+        <th style="width:30%;">Impacto en Calidad, Seguridad y Cumplimiento</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Correctivo</strong></td>
+        <td>Bajo demanda (SLA: &lt; 4 h crítico, &lt; 24 h alto)</td>
+        <td>Corrección de defectos funcionales en producción, respuesta a incidentes de seguridad, revocación masiva de sesiones ante brechas y aplicación de <em>hotfixes</em> con pruebas de regresión obligatorias.</td>
+        <td>Restaura continuidad operativa (99,5% uptime) y mitiga exposición legal ante incidentes (Ley 21.459 y Ley 21.719).</td>
+      </tr>
+      <tr>
+        <td><strong>Preventivo</strong></td>
+        <td>Semanal / Mensual / Trimestral</td>
+        <td>Respaldos diarios automatizados de PostgreSQL con verificación SHA-256 (<code>scripts/backup.ps1</code>) y pruebas mensuales de restauración; escaneo semanal <code>npm audit</code> y SAST; renovación automática de certificados TLS; depuración de <code>revoked_tokens</code> expirados y rotación trimestral de claves JWT.</td>
+        <td>Evita pérdida de historiales clínicos (<code>NFR-SEG-7</code>), elimina vulnerabilidades conocidas antes de ser explotadas y garantiza vigencia de TLS (<code>NFR-SEG-1</code>).</td>
+      </tr>
+      <tr>
+        <td><strong>Adaptativo</strong></td>
+        <td>Semestral o ante cambios legales/técnicos</td>
+        <td>Actualización de versiones LTS de Node.js, PostgreSQL, React y navegadores (<code>NFR-COMPAT-1</code>); adaptación de consentimientos, plazos de retención de ficha clínica y derechos ARCO+ ante reglamentos de la Ley N° 21.719 y MINSAL.</td>
+        <td>Mantiene vigencia jurídica en Chile y evita obsolescencia tecnológica de contenedores e infraestructura.</td>
+      </tr>
+      <tr>
+        <td><strong>Perfectivo</strong></td>
+        <td>Trimestral (Sprints de mejora)</td>
+        <td>Optimización de índices SQL y tiempos de respuesta (&lt; 300 ms), ampliación de cobertura de pruebas (&gt; 80%), mejoras de usabilidad basadas en retroalimentación real de pacientes adultos mayores (<code>NFR-USAB</code>).</td>
+        <td>Eleva sostenidamente la experiencia de usuario, accesibilidad y mantenibilidad del código fuente.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>
+    <strong>Política de Ventanas de Mantenimiento y Migración Segura (NFR-DIS-2):</strong> Toda actualización de esquema de base de datos o parche mayor se ejecuta en ventanas programadas de baja demanda (domingos de 02:00 a 04:00 hrs, con aviso previo de 48 horas), siguiendo el protocolo estricto: (1) Respaldo completo + verificación SHA-256; (2) Ejecución en entorno de <em>staging</em> idéntico con suite de regresión automatizada; (3) Despliegue en producción con plan de <em>rollback</em> probado; y (4) Verificación post-despliegue mediante <code>/api/health</code> y revisión de logs de auditoría.
+  </p>
+
+  <!-- APARTADO 8 -->
+  <h1 class="page-break">8. Conclusiones sobre calidad, seguridad y cumplimiento normativo</h1>
+
+  <p>
+    La iteración de aseguramiento de calidad y seguridad realizada sobre la plataforma <strong>Cuidarte+ v2.0</strong> demuestra que integrar controles técnicos desde el diseño y automatizar su verificación produce un software sustancialmente más confiable, auditable y éticamente responsable.
+  </p>
+  <p>
+    Desde la perspectiva de la <strong>calidad del software (ISO/IEC 25010)</strong>, el sistema cumplió de forma verificable los requerimientos funcionales críticos (RF-1 a RF-5) y las reglas de negocio (RB-1 a RB-3), alcanzando un 100% de éxito en las 23 pruebas automatizadas y superando holgadamente los umbrales de rendimiento exigidos (latencia P95 de 185,79 ms frente al límite de 300 ms bajo 200 solicitudes concurrentes). Asimismo, la incorporación de controles dedicados de accesibilidad (escalado tipográfico <code>A/A+/A++</code>, modo alto contraste, foco por teclado y flujo guiado Paciente → Exámenes) materializa el compromiso ético de inclusión digital hacia los adultos mayores.
+  </p>
+  <p>
+    En materia de <strong>seguridad y cumplimiento normativo</strong>, la implementación combinada de TLS en tránsito, hashing <code>bcrypt</code> con política robusta de 12+ caracteres, JWT con revocación efectiva, control de acceso RBAC con bloqueo de ataques IDOR, cifrado <code>AES-256-GCM</code> en reposo para campos sensibles y documentos clínicos, validación de <em>magic bytes</em> y trazabilidad completa en auditoría responde directamente a las exigencias de la <strong>Ley N° 19.628 / 21.719</strong>, la <strong>Ley N° 20.584</strong> y la <strong>Ley N° 21.459</strong>. No obstante, el análisis SCA reveló que fijar versiones exactas de librerías en la especificación introduce vulnerabilidades de terceros con el paso del tiempo (<code>express@4.19.2</code>, <code>axios@1.13.1</code>), lo que reafirma que la seguridad no es un estado estático sino un proceso continuo que requiere el <strong>Plan de Mantenimiento</strong> y el pipeline DevSecOps propuestos para sostener el cumplimiento regulatorio durante todo el ciclo de vida del producto.
+  </p>
+
+  <!-- APARTADO 9 -->
+  <h1 class="page-break">9. Anexos</h1>
+
+  <h2>Anexo A: Referencias Normativas y Técnicas</h2>
+  <ul>
+    <li>Congreso Nacional de Chile. <em>Ley N° 19.628 sobre Protección de la Vida Privada</em> y su reforma mediante <em>Ley N° 21.719 que regula la Protección y el Tratamiento de los Datos Personales</em>.</li>
+    <li>Congreso Nacional de Chile. <em>Ley N° 20.584 que regula los Derechos y Deberes que tienen las personas en relación con acciones vinculadas a su atención en salud</em>.</li>
+    <li>Congreso Nacional de Chile. <em>Ley N° 21.459 que establece Normas sobre Delitos Informáticos</em>.</li>
+    <li>ISO/IEC 25010:2023 — <em>Systems and software Quality Requirements and Evaluation (SQuaRE)</em> y ISO/IEC 14764 — <em>Software Engineering — Software Life Cycle Processes — Maintenance</em>.</li>
+    <li>OWASP Foundation. <em>OWASP Top 10:2021</em> y <em>Application Security Verification Standard (ASVS 4.0)</em>.</li>
+    <li>W3C Web Accessibility Initiative (WAI). <em>Web Content Accessibility Guidelines (WCAG) 2.1 Nivel AA</em>.</li>
+    <li>CreaLab SpA. <em>Especificación de Requerimientos de Software (ERS) — Sistema de Exámenes Médicos Cuidarte+ v2.0</em> (24/06/2026).</li>
+  </ul>
+
+  <h2>Anexo B: Fragmentos de código clave de controles de seguridad</h2>
+
+  <h3>1. Cifrado autenticado AES-256-GCM en reposo (<code>backend/src/utils/crypto.js</code>)</h3>
+  <pre>const encryptBuffer = (buffer) =&gt; {
+  const key = getKeyBuffer();
+  const iv = crypto.randomBytes(12); // IV aleatorio NIST GCM
+  const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
+  const encrypted = Buffer.concat([cipher.update(buffer), cipher.final()]);
+  const authTag = cipher.getAuthTag();
+  return Buffer.concat([iv, authTag, encrypted]);
+};</pre>
+
+  <h3>2. Control RBAC con alerta automática de auditoría (<code>backend/src/middlewares/auth.js</code>)</h3>
+  <pre>const authorizeRoles = (...allowedRoles) =&gt; async (req, res, next) =&gt; {
+  if (!allowedRoles.includes(req.user.rol)) {
+    await logAudit({
+      req,
+      accion: 'ACCESO_DENEGADO',
+      entidad: 'seguridad',
+      nivel: 'ALERT',
+      detalle: { ruta: req.originalUrl, rolActual: req.user.rol, rolesPermitidos: allowedRoles },
+    });
+    return res.status(403).json({ error: 'Acceso denegado' });
+  }
+  return next();
+};</pre>
+
+  <h3>3. Verificación de Magic Bytes en carga de archivos (<code>backend/src/middlewares/upload.js</code>)</h3>
+  <pre>const verifyMagicBytes = (buffer, extension) =&gt; {
+  const hex4 = buffer.subarray(0, 4).toString('hex').toLowerCase();
+  if (extension === '.pdf') return buffer.subarray(0, 4).toString('ascii') === '%PDF';
+  if (extension === '.png') return hex4 === '89504e47';
+  if (extension === '.jpg' || extension === '.jpeg') return hex4.startsWith('ffd8ff');
+  if (extension === '.docx' || extension === '.pptx') return hex4 === '504b0304';
+  if (extension === '.doc' || extension === '.ppt') return hex4 === 'd0cf11e0';
+  return false;
+};</pre>
+
+  <h3>4. Configuración de Análisis Estático y Cobertura en SonarQube (<code>sonar-project.properties</code>)</h3>
+  <pre>sonar.projectKey=cuidarte-plus
+sonar.projectName=Cuidarte+ (CreaLab SpA)
+sonar.projectVersion=2.0.0
+sonar.sources=backend/src,frontend/src
+sonar.tests=backend/tests
+sonar.exclusions=**/node_modules/**,**/dist/**,**/coverage/**,backend/src/db/seed.js,backend/src/config/swagger.js,backend/src/server.js
+sonar.javascript.lcov.reportPaths=backend/coverage/lcov.info
+sonar.coverage.exclusions=frontend/src/**,backend/src/config/db.js
+sonar.sourceEncoding=UTF-8</pre>
+
+  <h2>Anexo C: Comandos de reproducción de evidencias</h2>
+  <pre># 1. Levantar sistema completo (PostgreSQL + Backend + Frontend HTTPS/TLS)
+docker compose up --build -d
+
+# 2. Ejecutar suite de pruebas unitarias, integración y cobertura
+cd backend &amp;&amp; npm run test:coverage
+
+# 3. Ejecutar análisis estático de seguridad SAST (OWASP)
+node scripts/sast-audit.js
+
+# 4. Ejecutar benchmark de carga (200 solicitudes concurrentes)
+node scripts/perf-benchmark.js
+
+# 5. Ejecutar análisis completo en SonarQube Community vía Docker (Quality Gate + LCOV)
+.\scripts\run-sonar.ps1 -Token "TU_TOKEN_SONARQUBE"
+
+# 6. Ejecutar respaldo verificado con SHA-256 (NFR-SEG-7)
+.\scripts\backup.ps1</pre>
+
+</body>
+</html>
