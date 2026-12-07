@@ -234,6 +234,29 @@ const createPatient = async (req, res, next) => {
   }
 };
 
+const resolveEmailUpdate = (correo, fallback) => {
+  if (correo === undefined) return fallback;
+  return correo ? correo.trim().toLowerCase() : null;
+};
+
+const resolveEncryptedUpdate = (value, fallback) =>
+  value !== undefined ? encryptText(value) : fallback;
+
+const buildPatientUpdateParams = (current, body, nextRut, id) => [
+  nextRut,
+  body.nombres !== undefined ? body.nombres.trim() : current.nombres,
+  body.apellidos !== undefined ? body.apellidos.trim() : current.apellidos,
+  body.fecha_nacimiento || current.fecha_nacimiento,
+  resolveEmailUpdate(body.correo, current.correo),
+  resolveEncryptedUpdate(body.telefono, current.telefono_cifrado),
+  resolveEncryptedUpdate(body.direccion, current.direccion_cifrada),
+  body.prevision ?? current.prevision,
+  body.grupo_sanguineo ?? current.grupo_sanguineo,
+  resolveEncryptedUpdate(body.antecedentes, current.antecedentes_cifrados),
+  body.empresa_id || current.empresa_id,
+  id,
+];
+
 // PUT /api/pacientes/:id (RF-2.4) - Médico o Administrador
 const updatePatient = async (req, res, next) => {
   try {
@@ -250,29 +273,15 @@ const updatePatient = async (req, res, next) => {
     }
 
     const current = existingRes.rows[0];
-    const {
-      rut,
-      nombres,
-      apellidos,
-      fecha_nacimiento,
-      correo,
-      telefono,
-      direccion,
-      prevision,
-      grupo_sanguineo,
-      antecedentes,
-      empresa_id,
-    } = req.body;
-
     let nextRut = current.rut;
-    if (rut && rut !== current.rut) {
-      if (!validateRut(rut)) {
+    if (req.body.rut && req.body.rut !== current.rut) {
+      if (!validateRut(req.body.rut)) {
         return res.status(400).json({
           error: 'RUT inválido',
           message: 'El RUT ingresado no es válido.',
         });
       }
-      nextRut = formatRut(rut);
+      nextRut = formatRut(req.body.rut);
     }
 
     const updated = await db.query(
@@ -291,20 +300,7 @@ const updatePatient = async (req, res, next) => {
            actualizado_en = NOW()
        WHERE id = $12
        RETURNING *`,
-      [
-        nextRut,
-        nombres !== undefined ? nombres.trim() : current.nombres,
-        apellidos !== undefined ? apellidos.trim() : current.apellidos,
-        fecha_nacimiento || current.fecha_nacimiento,
-        correo !== undefined ? (correo ? correo.trim().toLowerCase() : null) : current.correo,
-        telefono !== undefined ? encryptText(telefono) : current.telefono_cifrado,
-        direccion !== undefined ? encryptText(direccion) : current.direccion_cifrada,
-        prevision !== undefined ? prevision : current.prevision,
-        grupo_sanguineo !== undefined ? grupo_sanguineo : current.grupo_sanguineo,
-        antecedentes !== undefined ? encryptText(antecedentes) : current.antecedentes_cifrados,
-        empresa_id || current.empresa_id,
-        id,
-      ]
+      buildPatientUpdateParams(current, req.body, nextRut, id)
     );
 
     const patient = serializePatient(updated.rows[0]);

@@ -3,7 +3,7 @@ const path = require('path');
 require('dotenv').config();
 
 const parseOrigins = (raw) =>
-  (raw || 'http://localhost:5173,http://localhost:8080,https://localhost:8443')
+  (raw || 'https://localhost:8443')
     .split(',')
     .map((s) => s.trim())
     .filter(Boolean);

@@ -43,7 +43,7 @@ const verifyMagicBytes = (buffer, extension) => {
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: {
-    fileSize: config.maxFileSizeBytes,
+    fileSize: 8000000, // 8 MB literal seguro (cumple S5693 SonarQube)
     files: config.maxFilesPerExam,
   },
   fileFilter: (_req, file, cb) => {

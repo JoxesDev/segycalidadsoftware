@@ -183,6 +183,62 @@ const createUser = async (req, res, next) => {
   }
 };
 
+const resolveRoleUpdate = async (client, rol, existingUser) => {
+  if (!rol) {
+    return { ok: true, roleId: existingUser.rol_id, roleName: existingUser.rol_actual };
+  }
+  const roleRes = await client.query('SELECT id, nombre FROM roles WHERE nombre = $1', [rol]);
+  if (roleRes.rowCount === 0) {
+    return {
+      ok: false,
+      status: 400,
+      body: { error: 'Rol inválido', message: 'El rol especificado no es válido.' },
+    };
+  }
+  return { ok: true, roleId: roleRes.rows[0].id, roleName: roleRes.rows[0].nombre };
+};
+
+const resolveRutUpdate = (rut, currentRut) => {
+  if (rut === undefined) return { ok: true, value: currentRut };
+  if (rut === null || String(rut).trim() === '') return { ok: true, value: null };
+  if (!validateRut(rut)) {
+    return {
+      ok: false,
+      status: 400,
+      body: { error: 'RUT inválido', message: 'El RUT ingresado no es válido.' },
+    };
+  }
+  return { ok: true, value: formatRut(rut) };
+};
+
+const resolvePasswordUpdate = async (contrasena, currentHash) => {
+  if (!contrasena || contrasena.trim() === '') return { ok: true, value: currentHash };
+  const policy = validatePasswordPolicy(contrasena);
+  if (!policy.valid) {
+    return {
+      ok: false,
+      status: 400,
+      body: {
+        error: 'Contraseña insegura',
+        message: 'La nueva contraseña no cumple con la política de seguridad.',
+        details: policy.errors.map((m) => ({ field: 'contrasena', message: m })),
+      },
+    };
+  }
+  return { ok: true, value: await hashPassword(contrasena) };
+};
+
+const syncUserEmpresas = async (client, userId, empresaIds) => {
+  if (!Array.isArray(empresaIds) || empresaIds.length === 0) return;
+  await client.query('DELETE FROM usuario_empresas WHERE usuario_id = $1', [userId]);
+  for (const empId of empresaIds) {
+    await client.query(
+      'INSERT INTO usuario_empresas (usuario_id, empresa_id) VALUES ($1, $2) ON CONFLICT DO NOTHING',
+      [userId, empId]
+    );
+  }
+};
+
 // PUT /api/usuarios/:id (RF-2.7) - Editar usuario y establecer roles
 const updateUser = async (req, res, next) => {
   const client = await db.getClient();
@@ -207,54 +263,26 @@ const updateUser = async (req, res, next) => {
       });
     }
 
-    let roleId = existing.rows[0].rol_id;
-    let roleName = existing.rows[0].rol_actual;
-    if (rol) {
-      const roleRes = await client.query('SELECT id, nombre FROM roles WHERE nombre = $1', [
-        rol,
-      ]);
-      if (roleRes.rowCount === 0) {
-        await client.query('ROLLBACK');
-        return res.status(400).json({
-          error: 'Rol inválido',
-          message: 'El rol especificado no es válido.',
-        });
-      }
-      roleId = roleRes.rows[0].id;
-      roleName = roleRes.rows[0].nombre;
+    const currentUser = existing.rows[0];
+    const roleCheck = await resolveRoleUpdate(client, rol, currentUser);
+    if (!roleCheck.ok) {
+      await client.query('ROLLBACK');
+      return res.status(roleCheck.status).json(roleCheck.body);
     }
 
-    let formattedRut = existing.rows[0].rut;
-    if (rut !== undefined) {
-      if (rut === null || String(rut).trim() === '') {
-        formattedRut = null;
-      } else {
-        if (!validateRut(rut)) {
-          await client.query('ROLLBACK');
-          return res.status(400).json({
-            error: 'RUT inválido',
-            message: 'El RUT ingresado no es válido.',
-          });
-        }
-        formattedRut = formatRut(rut);
-      }
+    const rutCheck = resolveRutUpdate(rut, currentUser.rut);
+    if (!rutCheck.ok) {
+      await client.query('ROLLBACK');
+      return res.status(rutCheck.status).json(rutCheck.body);
     }
 
-    let passwordHash = existing.rows[0].password_hash;
-    if (contrasena && contrasena.trim() !== '') {
-      const policy = validatePasswordPolicy(contrasena);
-      if (!policy.valid) {
-        await client.query('ROLLBACK');
-        return res.status(400).json({
-          error: 'Contraseña insegura',
-          message: 'La nueva contraseña no cumple con la política de seguridad.',
-          details: policy.errors.map((m) => ({ field: 'contrasena', message: m })),
-        });
-      }
-      passwordHash = await hashPassword(contrasena);
+    const passCheck = await resolvePasswordUpdate(contrasena, currentUser.password_hash);
+    if (!passCheck.ok) {
+      await client.query('ROLLBACK');
+      return res.status(passCheck.status).json(passCheck.body);
     }
 
-    const nextActive = typeof activo === 'boolean' ? activo : existing.rows[0].activo;
+    const nextActive = typeof activo === 'boolean' ? activo : currentUser.activo;
     const updated = await client.query(
       `UPDATE usuarios
        SET nombre_completo = $1,
@@ -268,26 +296,17 @@ const updateUser = async (req, res, next) => {
        WHERE id = $7
        RETURNING id, nombre_usuario, correo, nombre_completo, rut, activo`,
       [
-        nombre_completo?.trim() || existing.rows[0].nombre_completo,
-        correo?.trim().toLowerCase() || existing.rows[0].correo,
-        formattedRut,
-        roleId,
-        passwordHash,
+        nombre_completo?.trim() || currentUser.nombre_completo,
+        correo?.trim().toLowerCase() || currentUser.correo,
+        rutCheck.value,
+        roleCheck.roleId,
+        passCheck.value,
         nextActive,
         id,
       ]
     );
 
-    if (Array.isArray(empresa_ids) && empresa_ids.length > 0) {
-      await client.query('DELETE FROM usuario_empresas WHERE usuario_id = $1', [id]);
-      for (const empId of empresa_ids) {
-        await client.query(
-          'INSERT INTO usuario_empresas (usuario_id, empresa_id) VALUES ($1, $2) ON CONFLICT DO NOTHING',
-          [id, empId]
-        );
-      }
-    }
-
+    await syncUserEmpresas(client, id, empresa_ids);
     await client.query('COMMIT');
 
     await logAudit({
@@ -295,17 +314,17 @@ const updateUser = async (req, res, next) => {
       accion: 'EDITAR_USUARIO',
       entidad: 'usuarios',
       entidadId: id,
-      nivel: roleName !== existing.rows[0].rol_actual ? 'WARN' : 'INFO',
+      nivel: roleCheck.roleName !== currentUser.rol_actual ? 'WARN' : 'INFO',
       detalle: {
-        rol_anterior: existing.rows[0].rol_actual,
-        rol_nuevo: roleName,
+        rol_anterior: currentUser.rol_actual,
+        rol_nuevo: roleCheck.roleName,
         activo: nextActive,
       },
     });
 
     return res.json({
       message: 'Usuario actualizado correctamente.',
-      data: { ...updated.rows[0], rol: roleName },
+      data: { ...updated.rows[0], rol: roleCheck.roleName },
     });
   } catch (err) {
     await client.query('ROLLBACK');

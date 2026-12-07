@@ -42,7 +42,7 @@ export default function RegisterPage() {
     { label: 'Mínimo 12 caracteres', ok: form.contrasena.length >= 12 },
     { label: 'Al menos una letra mayúscula (A-Z)', ok: /[A-Z]/.test(form.contrasena) },
     { label: 'Al menos una letra minúscula (a-z)', ok: /[a-z]/.test(form.contrasena) },
-    { label: 'Al menos un número (0-9)', ok: /[0-9]/.test(form.contrasena) },
+    { label: 'Al menos un número (0-9)', ok: /\d/.test(form.contrasena) },
     { label: 'Al menos un símbolo (!@#$%...)', ok: /[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?`~]/.test(form.contrasena) },
   ];
   const policyValid = checks.every((c) => c.ok);

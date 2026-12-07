@@ -55,6 +55,75 @@ export default function DocumentsPage() {
     }
   };
 
+  const colCount = isPatient ? 5 : 6;
+
+  const renderTableRows = () => {
+    if (loading) {
+      return (
+        <TableRow>
+          <TableCell colSpan={colCount} align="center" sx={{ py: 6 }}>
+            <CircularProgress />
+          </TableCell>
+        </TableRow>
+      );
+    }
+    if (docs.length === 0) {
+      return (
+        <TableRow>
+          <TableCell colSpan={colCount} align="center" sx={{ py: 5 }}>
+            <Typography color="text.secondary">No existen documentos registrados.</Typography>
+          </TableCell>
+        </TableRow>
+      );
+    }
+    return docs.map((doc) => (
+      <TableRow key={doc.id} hover>
+        <TableCell>
+          <Typography fontWeight={600}>{doc.nombre_original}</Typography>
+          <Box className="flex items-center gap-1 text-xs text-slate-500 mt-0.5">
+            <LockRoundedIcon sx={{ fontSize: 14 }} />
+            <span>{formatBytes(doc.tamano_bytes)} · Cifrado AES-256</span>
+          </Box>
+        </TableCell>
+        <TableCell>{doc.tipo_examen}</TableCell>
+        {!isPatient && (
+          <TableCell>
+            <Typography variant="body2" fontWeight={600}>
+              {doc.paciente_nombre}
+            </Typography>
+            <Typography variant="caption" color="text.secondary">
+              {doc.paciente_rut}
+            </Typography>
+          </TableCell>
+        )}
+        <TableCell>
+          <Chip label={doc.extension} size="small" color="primary" variant="outlined" />
+        </TableCell>
+        <TableCell>{formatDate(doc.fecha_examen)}</TableCell>
+        <TableCell align="right">
+          <Box className="flex items-center justify-end gap-1.5">
+            <Button
+              size="small"
+              variant="outlined"
+              startIcon={<VisibilityRoundedIcon />}
+              onClick={() => setPreviewDoc(doc)}
+            >
+              Ver
+            </Button>
+            <Button
+              size="small"
+              variant="contained"
+              startIcon={<DownloadRoundedIcon />}
+              onClick={() => handleDownload(doc)}
+            >
+              Descargar
+            </Button>
+          </Box>
+        </TableCell>
+      </TableRow>
+    ));
+  };
+
   return (
     <Box>
       <Typography component="h1" variant="h4" gutterBottom>
@@ -89,68 +158,7 @@ export default function DocumentsPage() {
                 <TableCell align="right">Acciones</TableCell>
               </TableRow>
             </TableHead>
-            <TableBody>
-              {loading ? (
-                <TableRow>
-                  <TableCell colSpan={isPatient ? 5 : 6} align="center" sx={{ py: 6 }}>
-                    <CircularProgress />
-                  </TableCell>
-                </TableRow>
-              ) : docs.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={isPatient ? 5 : 6} align="center" sx={{ py: 5 }}>
-                    <Typography color="text.secondary">No existen documentos registrados.</Typography>
-                  </TableCell>
-                </TableRow>
-              ) : (
-                docs.map((doc) => (
-                  <TableRow key={doc.id} hover>
-                    <TableCell>
-                      <Typography fontWeight={600}>{doc.nombre_original}</Typography>
-                      <Box className="flex items-center gap-1 text-xs text-slate-500 mt-0.5">
-                        <LockRoundedIcon sx={{ fontSize: 14 }} />
-                        <span>{formatBytes(doc.tamano_bytes)} · Cifrado AES-256</span>
-                      </Box>
-                    </TableCell>
-                    <TableCell>{doc.tipo_examen}</TableCell>
-                    {!isPatient && (
-                      <TableCell>
-                        <Typography variant="body2" fontWeight={600}>
-                          {doc.paciente_nombre}
-                        </Typography>
-                        <Typography variant="caption" color="text.secondary">
-                          {doc.paciente_rut}
-                        </Typography>
-                      </TableCell>
-                    )}
-                    <TableCell>
-                      <Chip label={doc.extension} size="small" color="primary" variant="outlined" />
-                    </TableCell>
-                    <TableCell>{formatDate(doc.fecha_examen)}</TableCell>
-                    <TableCell align="right">
-                      <Box className="flex items-center justify-end gap-1.5">
-                        <Button
-                          size="small"
-                          variant="outlined"
-                          startIcon={<VisibilityRoundedIcon />}
-                          onClick={() => setPreviewDoc(doc)}
-                        >
-                          Ver
-                        </Button>
-                        <Button
-                          size="small"
-                          variant="contained"
-                          startIcon={<DownloadRoundedIcon />}
-                          onClick={() => handleDownload(doc)}
-                        >
-                          Descargar
-                        </Button>
-                      </Box>
-                    </TableCell>
-                  </TableRow>
-                ))
-              )}
-            </TableBody>
+            <TableBody>{renderTableRows()}</TableBody>
           </Table>
         </TableContainer>
       </Card>

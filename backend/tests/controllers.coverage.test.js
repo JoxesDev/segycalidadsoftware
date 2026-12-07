@@ -615,5 +615,139 @@ describe('Cobertura Integral de Controladores y Reglas de Negocio - Cuidarte+', 
       const notFound = await request(app).get('/api/ruta-inexistente');
       expect(notFound.statusCode).toBe(404);
     });
+
+    test('Cobertura de ramas de validación en updateUser, updatePatient y registro con vínculo existente', async () => {
+      const admToken = makeToken(ADMIN);
+      const medToken = makeToken(MEDICO);
+
+      // 1. updateUser con RUT inválido -> 400
+      mockAuth(ADMIN);
+      db.getClient.mockResolvedValueOnce({
+        query: jest
+          .fn()
+          .mockResolvedValueOnce({})
+          .mockResolvedValueOnce({
+            rowCount: 1,
+            rows: [{ id: IDS.medico, rol_id: 2, rol_actual: 'medico', rut: '14.876.543-K', password_hash: 'h', activo: true }],
+          })
+          .mockResolvedValueOnce({}),
+        release: jest.fn(),
+      });
+      const badRutUser = await request(app)
+        .put(`/api/usuarios/${IDS.medico}`)
+        .set('Authorization', `Bearer ${admToken}`)
+        .send({ rut: '12.345.678-0' });
+      expect(badRutUser.statusCode).toBe(400);
+
+      // 2. updateUser con contraseña débil -> 400
+      mockAuth(ADMIN);
+      db.getClient.mockResolvedValueOnce({
+        query: jest
+          .fn()
+          .mockResolvedValueOnce({})
+          .mockResolvedValueOnce({
+            rowCount: 1,
+            rows: [{ id: IDS.medico, rol_id: 2, rol_actual: 'medico', rut: '14.876.543-K', password_hash: 'h', activo: true }],
+          })
+          .mockResolvedValueOnce({}),
+        release: jest.fn(),
+      });
+      const weakPassUser = await request(app)
+        .put(`/api/usuarios/${IDS.medico}`)
+        .set('Authorization', `Bearer ${admToken}`)
+        .send({ contrasena: '123', rut: '' });
+      expect(weakPassUser.statusCode).toBe(400);
+
+      // 3. updateUser con nueva contraseña válida y RUT válido -> 200
+      mockAuth(ADMIN);
+      db.getClient.mockResolvedValueOnce({
+        query: jest
+          .fn()
+          .mockResolvedValueOnce({})
+          .mockResolvedValueOnce({
+            rowCount: 1,
+            rows: [{ id: IDS.medico, rol_id: 2, rol_actual: 'medico', nombre_completo: 'Dr', correo: 'd@c.cl', rut: null, password_hash: 'h', activo: true }],
+          })
+          .mockResolvedValueOnce({ rowCount: 1, rows: [{ id: IDS.medico, nombre_usuario: 'dr.araya', activo: true }] })
+          .mockResolvedValueOnce({}),
+        release: jest.fn(),
+      });
+      db.query.mockResolvedValueOnce({ rowCount: 1, rows: [] });
+      const okPassUser = await request(app)
+        .put(`/api/usuarios/${IDS.medico}`)
+        .set('Authorization', `Bearer ${admToken}`)
+        .send({ contrasena: 'NuevaClaveSegura#2026', rut: '14.876.543-K', activo: true });
+      expect(okPassUser.statusCode).toBe(200);
+
+      // 4. updatePatient con RUT inválido -> 400 y con actualización de correo/RUT válido -> 200
+      mockAuth(MEDICO);
+      db.query.mockResolvedValueOnce({
+        rowCount: 1,
+        rows: [{ id: IDS.paciente, rut: '7.654.321-6', nombres: 'Rosa', apellidos: 'Soto' }],
+      });
+      const badPatRut = await request(app)
+        .put(`/api/pacientes/${IDS.paciente}`)
+        .set('Authorization', `Bearer ${medToken}`)
+        .send({ rut: '11.111.111-0' });
+      expect(badPatRut.statusCode).toBe(400);
+
+      mockAuth(MEDICO);
+      db.query
+        .mockResolvedValueOnce({
+          rowCount: 1,
+          rows: [{ id: IDS.paciente, rut: '7.654.321-6', nombres: 'Rosa', apellidos: 'Soto', correo: 'a@b.cl' }],
+        })
+        .mockResolvedValueOnce({
+          rowCount: 1,
+          rows: [{ id: IDS.paciente, rut: '8.112.445-0', nombres: 'Rosa', apellidos: 'Soto', correo: null }],
+        })
+        .mockResolvedValueOnce({ rowCount: 1, rows: [] });
+      const okPatUpd = await request(app)
+        .put(`/api/pacientes/${IDS.paciente}`)
+        .set('Authorization', `Bearer ${medToken}`)
+        .send({
+          rut: '8.112.445-0',
+          correo: '',
+          telefono: '+56911112222',
+          direccion: 'Nueva 123',
+          antecedentes: 'Sin cambios',
+        });
+      expect(okPatUpd.statusCode).toBe(200);
+
+      // 5. register vinculando ficha de paciente ya existente por RUT
+      const linkClient = {
+        query: jest
+          .fn()
+          .mockResolvedValueOnce({}) // BEGIN
+          .mockResolvedValueOnce({ rowCount: 0, rows: [] }) // dup
+          .mockResolvedValueOnce({ rowCount: 1, rows: [{ id: 3, nombre: 'paciente' }] })
+          .mockResolvedValueOnce({ rowCount: 1, rows: [{ id: 1 }] })
+          .mockResolvedValueOnce({
+            rowCount: 1,
+            rows: [{ id: IDS.pacienteUser, nombre_usuario: 'rosa.vinc', correo: 'r@c.cl', nombre_completo: 'Rosa', rut: '7.654.321-6' }],
+          })
+          .mockResolvedValueOnce({ rowCount: 1, rows: [] }) // empresa
+          .mockResolvedValueOnce({ rowCount: 1, rows: [{ id: IDS.paciente }] }) // existingPatient FOUND!
+          .mockResolvedValueOnce({ rowCount: 1, rows: [] }) // UPDATE pacientes SET usuario_id
+          .mockResolvedValueOnce({}), // COMMIT
+        release: jest.fn(),
+      };
+      db.getClient.mockResolvedValueOnce(linkClient);
+      db.query
+        .mockResolvedValueOnce({ rowCount: 1, rows: [] }) // refresh_tokens
+        .mockResolvedValueOnce({ rowCount: 1, rows: [{ id: IDS.pacienteUser, nombre_usuario: 'rosa.vinc', rol: 'paciente', activo: true }] })
+        .mockResolvedValueOnce({ rowCount: 1, rows: [{ id: 1, nombre: 'Centro' }] })
+        .mockResolvedValueOnce({ rowCount: 1, rows: [{ id: IDS.paciente }] })
+        .mockResolvedValueOnce({ rowCount: 1, rows: [] });
+      const regLink = await request(app).post('/api/auth/register').send({
+        nombre_usuario: 'rosa.vinc',
+        correo: 'r@c.cl',
+        nombre_completo: 'Rosa',
+        rut: '7.654.321-6',
+        contrasena: 'ClavePaciente#2026',
+        consentimiento_datos: true,
+      });
+      expect(regLink.statusCode).toBe(201);
+    });
   });
 });

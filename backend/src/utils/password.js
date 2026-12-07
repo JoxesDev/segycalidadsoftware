@@ -23,7 +23,7 @@ const validatePasswordPolicy = (password) => {
   if (!/[a-z]/.test(password)) {
     errors.push('Debe incluir al menos una letra minúscula.');
   }
-  if (!/[0-9]/.test(password)) {
+  if (!/\d/.test(password)) {
     errors.push('Debe incluir al menos un número.');
   }
   if (!/[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?`~]/.test(password)) {

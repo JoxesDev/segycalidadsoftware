@@ -146,6 +146,79 @@ export default function PatientsPage() {
     }
   };
 
+  const renderPatientRows = () => {
+    if (loading) {
+      return (
+        <TableRow>
+          <TableCell colSpan={6} align="center" sx={{ py: 6 }}>
+            <CircularProgress />
+          </TableCell>
+        </TableRow>
+      );
+    }
+    if (patients.length === 0) {
+      return (
+        <TableRow>
+          <TableCell colSpan={6} align="center" sx={{ py: 5 }}>
+            <Typography color="text.secondary">
+              No se encontraron pacientes con el criterio buscado.
+            </Typography>
+          </TableCell>
+        </TableRow>
+      );
+    }
+    return patients.map((p) => (
+      <TableRow key={p.id} hover>
+        <TableCell sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>{p.rut}</TableCell>
+        <TableCell>
+          <Typography fontWeight={600}>{p.nombre_completo}</Typography>
+          <Typography variant="caption" color="text.secondary">
+            {p.correo || 'Sin correo registrado'}
+          </Typography>
+        </TableCell>
+        <TableCell>{formatDate(p.fecha_nacimiento)}</TableCell>
+        <TableCell>
+          <Chip label={p.prevision || 'Sin especificar'} size="small" variant="outlined" />
+        </TableCell>
+        <TableCell>
+          <Chip label={`${p.total_examenes || 0} examen(es)`} size="small" color="primary" />
+        </TableCell>
+        <TableCell align="right">
+          <Box className="flex items-center justify-end gap-1 flex-wrap">
+            <Button
+              component={RouterLink}
+              to={`/pacientes/${p.id}`}
+              variant="contained"
+              size="small"
+              startIcon={<VisibilityRoundedIcon />}
+            >
+              Ficha y Exámenes
+            </Button>
+            <Tooltip title="Editar paciente">
+              <IconButton
+                aria-label={`Editar datos de ${p.nombre_completo}`}
+                onClick={() => openEdit(p)}
+              >
+                <EditRoundedIcon />
+              </IconButton>
+            </Tooltip>
+            {user?.rol === 'administrador' && (
+              <Tooltip title="Eliminar lógicamente">
+                <IconButton
+                  color="error"
+                  aria-label={`Eliminar paciente ${p.nombre_completo}`}
+                  onClick={() => setDeleteTarget(p)}
+                >
+                  <DeleteOutlineRoundedIcon />
+                </IconButton>
+              </Tooltip>
+            )}
+          </Box>
+        </TableCell>
+      </TableRow>
+    ));
+  };
+
   return (
     <Box>
       <Box className="flex items-center justify-between gap-3 flex-wrap mb-4">
@@ -216,78 +289,7 @@ export default function PatientsPage() {
                 <TableCell align="right">Acciones</TableCell>
               </TableRow>
             </TableHead>
-            <TableBody>
-              {loading ? (
-                <TableRow>
-                  <TableCell colSpan={6} align="center" sx={{ py: 6 }}>
-                    <CircularProgress />
-                  </TableCell>
-                </TableRow>
-              ) : patients.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={6} align="center" sx={{ py: 5 }}>
-                    <Typography color="text.secondary">
-                      No se encontraron pacientes con el criterio buscado.
-                    </Typography>
-                  </TableCell>
-                </TableRow>
-              ) : (
-                patients.map((p) => (
-                  <TableRow key={p.id} hover>
-                    <TableCell sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>{p.rut}</TableCell>
-                    <TableCell>
-                      <Typography fontWeight={600}>{p.nombre_completo}</Typography>
-                      <Typography variant="caption" color="text.secondary">
-                        {p.correo || 'Sin correo registrado'}
-                      </Typography>
-                    </TableCell>
-                    <TableCell>{formatDate(p.fecha_nacimiento)}</TableCell>
-                    <TableCell>
-                      <Chip label={p.prevision || 'Sin especificar'} size="small" variant="outlined" />
-                    </TableCell>
-                    <TableCell>
-                      <Chip
-                        label={`${p.total_examenes || 0} examen(es)`}
-                        size="small"
-                        color="primary"
-                      />
-                    </TableCell>
-                    <TableCell align="right">
-                      <Box className="flex items-center justify-end gap-1 flex-wrap">
-                        <Button
-                          component={RouterLink}
-                          to={`/pacientes/${p.id}`}
-                          variant="contained"
-                          size="small"
-                          startIcon={<VisibilityRoundedIcon />}
-                        >
-                          Ficha y Exámenes
-                        </Button>
-                        <Tooltip title="Editar paciente">
-                          <IconButton
-                            aria-label={`Editar datos de ${p.nombre_completo}`}
-                            onClick={() => openEdit(p)}
-                          >
-                            <EditRoundedIcon />
-                          </IconButton>
-                        </Tooltip>
-                        {user?.rol === 'administrador' && (
-                          <Tooltip title="Eliminar lógicamente">
-                            <IconButton
-                              color="error"
-                              aria-label={`Eliminar paciente ${p.nombre_completo}`}
-                              onClick={() => setDeleteTarget(p)}
-                            >
-                              <DeleteOutlineRoundedIcon />
-                            </IconButton>
-                          </Tooltip>
-                        )}
-                      </Box>
-                    </TableCell>
-                  </TableRow>
-                ))
-              )}
-            </TableBody>
+            <TableBody>{renderPatientRows()}</TableBody>
           </Table>
         </TableContainer>
       </Card>

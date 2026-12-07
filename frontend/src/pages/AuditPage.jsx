@@ -75,6 +75,60 @@ export default function AuditPage() {
     URL.revokeObjectURL(url);
   };
 
+  const renderAuditRows = () => {
+    if (loading) {
+      return (
+        <TableRow>
+          <TableCell colSpan={7} align="center" sx={{ py: 6 }}>
+            <CircularProgress />
+          </TableCell>
+        </TableRow>
+      );
+    }
+    if (logs.length === 0) {
+      return (
+        <TableRow>
+          <TableCell colSpan={7} align="center" sx={{ py: 5 }}>
+            <Typography color="text.secondary">
+              No hay registros de auditoría para los filtros seleccionados.
+            </Typography>
+          </TableCell>
+        </TableRow>
+      );
+    }
+    return logs.map((ev) => {
+      const meta = AUDIT_LEVEL_META[ev.nivel] || { label: ev.nivel, color: 'default' };
+      return (
+        <TableRow key={ev.id} hover>
+          <TableCell sx={{ whiteSpace: 'nowrap' }}>
+            {formatDateTime(ev.creado_en)}
+          </TableCell>
+          <TableCell>
+            <Chip label={ev.nivel} color={meta.color} size="small" />
+          </TableCell>
+          <TableCell>
+            <Typography variant="body2" fontWeight={600}>
+              {ev.nombre_usuario}
+            </Typography>
+            <Typography variant="caption" color="text.secondary">
+              {ev.rol}
+            </Typography>
+          </TableCell>
+          <TableCell sx={{ fontWeight: 700 }}>{ev.accion}</TableCell>
+          <TableCell>{ev.entidad}</TableCell>
+          <TableCell>{ev.ip_origen}</TableCell>
+          <TableCell sx={{ maxWidth: 280 }}>
+            <Typography variant="caption" sx={{ wordBreak: 'break-word' }}>
+              {ev.detalle && Object.keys(ev.detalle).length > 0
+                ? JSON.stringify(ev.detalle)
+                : '—'}
+            </Typography>
+          </TableCell>
+        </TableRow>
+      );
+    });
+  };
+
   return (
     <Box>
       <Box className="flex items-center justify-between gap-2 flex-wrap mb-4">
@@ -210,55 +264,7 @@ export default function AuditPage() {
                 <TableCell>Detalle</TableCell>
               </TableRow>
             </TableHead>
-            <TableBody>
-              {loading ? (
-                <TableRow>
-                  <TableCell colSpan={7} align="center" sx={{ py: 6 }}>
-                    <CircularProgress />
-                  </TableCell>
-                </TableRow>
-              ) : logs.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={7} align="center" sx={{ py: 5 }}>
-                    <Typography color="text.secondary">
-                      No hay registros de auditoría para los filtros seleccionados.
-                    </Typography>
-                  </TableCell>
-                </TableRow>
-              ) : (
-                logs.map((ev) => {
-                  const meta = AUDIT_LEVEL_META[ev.nivel] || { label: ev.nivel, color: 'default' };
-                  return (
-                    <TableRow key={ev.id} hover>
-                      <TableCell sx={{ whiteSpace: 'nowrap' }}>
-                        {formatDateTime(ev.creado_en)}
-                      </TableCell>
-                      <TableCell>
-                        <Chip label={ev.nivel} color={meta.color} size="small" />
-                      </TableCell>
-                      <TableCell>
-                        <Typography variant="body2" fontWeight={600}>
-                          {ev.nombre_usuario}
-                        </Typography>
-                        <Typography variant="caption" color="text.secondary">
-                          {ev.rol}
-                        </Typography>
-                      </TableCell>
-                      <TableCell sx={{ fontWeight: 700 }}>{ev.accion}</TableCell>
-                      <TableCell>{ev.entidad}</TableCell>
-                      <TableCell>{ev.ip_origen}</TableCell>
-                      <TableCell sx={{ maxWidth: 280 }}>
-                        <Typography variant="caption" sx={{ wordBreak: 'break-word' }}>
-                          {ev.detalle && Object.keys(ev.detalle).length > 0
-                            ? JSON.stringify(ev.detalle)
-                            : '—'}
-                        </Typography>
-                      </TableCell>
-                    </TableRow>
-                  );
-                })
-              )}
-            </TableBody>
+            <TableBody>{renderAuditRows()}</TableBody>
           </Table>
         </TableContainer>
       </Card>

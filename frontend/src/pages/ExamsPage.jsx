@@ -68,6 +68,114 @@ export default function ExamsPage() {
     }
   };
 
+  const renderExamsContent = () => {
+    if (loading) {
+      return (
+        <Box className="flex justify-center py-12">
+          <CircularProgress />
+        </Box>
+      );
+    }
+    if (exams.length === 0) {
+      return (
+        <Card>
+          <CardContent sx={{ py: 6, textAlign: 'center' }}>
+            <Typography color="text.secondary">
+              No se encontraron exámenes médicos disponibles.
+            </Typography>
+          </CardContent>
+        </Card>
+      );
+    }
+    return (
+      <Stack spacing={2.5}>
+        {exams.map((ex) => {
+          const status = EXAM_STATUS_META[ex.estado] || { label: ex.estado, color: 'default' };
+          return (
+            <Card key={ex.id}>
+              <CardContent>
+                <Box className="flex items-start justify-between gap-2 flex-wrap mb-2">
+                  <Box>
+                    <Typography variant="h6">{ex.tipo_examen}</Typography>
+                    <Typography variant="body2" color="text.secondary">
+                      {!isPatient && ex.paciente_nombre ? (
+                        <>
+                          Paciente: <strong>{ex.paciente_nombre}</strong> ({ex.paciente_rut}) ·{' '}
+                        </>
+                      ) : null}
+                      {ex.categoria} · Fecha: <strong>{formatDate(ex.fecha_examen)}</strong> ·{' '}
+                      {ex.laboratorio || 'Laboratorio Cuidarte+'}
+                    </Typography>
+                  </Box>
+                  <Box className="flex items-center gap-1.5 flex-wrap">
+                    <Chip label={status.label} color={status.color} size="small" />
+                    {!isPatient && (
+                      <Button
+                        component={RouterLink}
+                        to={`/pacientes/${ex.paciente_id}`}
+                        size="small"
+                        variant="outlined"
+                      >
+                        Gestionar en Ficha
+                      </Button>
+                    )}
+                  </Box>
+                </Box>
+
+                {ex.observaciones && (
+                  <Box className="rounded-lg bg-slate-50 border border-slate-200 p-3 my-2">
+                    <Typography variant="body2">{ex.observaciones}</Typography>
+                  </Box>
+                )}
+
+                {ex.documentos?.length > 0 && (
+                  <Stack spacing={1} sx={{ mt: 2 }}>
+                    {ex.documentos.map((doc) => (
+                      <Box
+                        key={doc.id}
+                        className="p-2.5 rounded-lg border border-slate-200 flex items-center justify-between gap-2 flex-wrap"
+                      >
+                        <Box className="flex items-center gap-2 min-w-0">
+                          <DescriptionRoundedIcon color="primary" />
+                          <Box className="min-w-0">
+                            <Typography variant="body2" fontWeight={600} noWrap>
+                              {doc.nombre_original}
+                            </Typography>
+                            <Typography variant="caption" color="text.secondary">
+                              {doc.extension} · {formatBytes(doc.tamano_bytes)}
+                            </Typography>
+                          </Box>
+                        </Box>
+                        <Box className="flex items-center gap-1.5">
+                          <Button
+                            size="small"
+                            variant="outlined"
+                            startIcon={<VisibilityRoundedIcon />}
+                            onClick={() => setPreviewDoc(doc)}
+                          >
+                            Ver documento
+                          </Button>
+                          <Button
+                            size="small"
+                            variant="contained"
+                            startIcon={<DownloadRoundedIcon />}
+                            onClick={() => handleDownload(doc)}
+                          >
+                            Descargar
+                          </Button>
+                        </Box>
+                      </Box>
+                    ))}
+                  </Stack>
+                )}
+              </CardContent>
+            </Card>
+          );
+        })}
+      </Stack>
+    );
+  };
+
   return (
     <Box>
       <Box className="flex items-center justify-between gap-2 flex-wrap mb-4">
@@ -128,105 +236,7 @@ export default function ExamsPage() {
         </CardContent>
       </Card>
 
-      {loading ? (
-        <Box className="flex justify-center py-12">
-          <CircularProgress />
-        </Box>
-      ) : exams.length === 0 ? (
-        <Card>
-          <CardContent sx={{ py: 6, textAlign: 'center' }}>
-            <Typography color="text.secondary">
-              No se encontraron exámenes médicos disponibles.
-            </Typography>
-          </CardContent>
-        </Card>
-      ) : (
-        <Stack spacing={2.5}>
-          {exams.map((ex) => {
-            const status = EXAM_STATUS_META[ex.estado] || { label: ex.estado, color: 'default' };
-            return (
-              <Card key={ex.id}>
-                <CardContent>
-                  <Box className="flex items-start justify-between gap-2 flex-wrap mb-2">
-                    <Box>
-                      <Typography variant="h6">{ex.tipo_examen}</Typography>
-                      <Typography variant="body2" color="text.secondary">
-                        {!isPatient && ex.paciente_nombre ? (
-                          <>
-                            Paciente: <strong>{ex.paciente_nombre}</strong> ({ex.paciente_rut}) ·{' '}
-                          </>
-                        ) : null}
-                        {ex.categoria} · Fecha: <strong>{formatDate(ex.fecha_examen)}</strong> ·{' '}
-                        {ex.laboratorio || 'Laboratorio Cuidarte+'}
-                      </Typography>
-                    </Box>
-                    <Box className="flex items-center gap-1.5 flex-wrap">
-                      <Chip label={status.label} color={status.color} size="small" />
-                      {!isPatient && (
-                        <Button
-                          component={RouterLink}
-                          to={`/pacientes/${ex.paciente_id}`}
-                          size="small"
-                          variant="outlined"
-                        >
-                          Gestionar en Ficha
-                        </Button>
-                      )}
-                    </Box>
-                  </Box>
-
-                  {ex.observaciones && (
-                    <Box className="rounded-lg bg-slate-50 border border-slate-200 p-3 my-2">
-                      <Typography variant="body2">{ex.observaciones}</Typography>
-                    </Box>
-                  )}
-
-                  {ex.documentos?.length > 0 && (
-                    <Stack spacing={1} sx={{ mt: 2 }}>
-                      {ex.documentos.map((doc) => (
-                        <Box
-                          key={doc.id}
-                          className="p-2.5 rounded-lg border border-slate-200 flex items-center justify-between gap-2 flex-wrap"
-                        >
-                          <Box className="flex items-center gap-2 min-w-0">
-                            <DescriptionRoundedIcon color="primary" />
-                            <Box className="min-w-0">
-                              <Typography variant="body2" fontWeight={600} noWrap>
-                                {doc.nombre_original}
-                              </Typography>
-                              <Typography variant="caption" color="text.secondary">
-                                {doc.extension} · {formatBytes(doc.tamano_bytes)}
-                              </Typography>
-                            </Box>
-                          </Box>
-                          <Box className="flex items-center gap-1.5">
-                            <Button
-                              size="small"
-                              variant="outlined"
-                              startIcon={<VisibilityRoundedIcon />}
-                              onClick={() => setPreviewDoc(doc)}
-                            >
-                              Ver documento
-                            </Button>
-                            <Button
-                              size="small"
-                              variant="contained"
-                              startIcon={<DownloadRoundedIcon />}
-                              onClick={() => handleDownload(doc)}
-                            >
-                              Descargar
-                            </Button>
-                          </Box>
-                        </Box>
-                      ))}
-                    </Stack>
-                  )}
-                </CardContent>
-              </Card>
-            );
-          })}
-        </Stack>
-      )}
+      {renderExamsContent()}
 
       <DocumentPreviewModal
         doc={previewDoc}

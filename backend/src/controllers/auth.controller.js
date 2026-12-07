@@ -232,6 +232,34 @@ const login = async (req, res, next) => {
   }
 };
 
+const linkOrCreatePatientProfile = async (
+  client,
+  { userId, empresaId, formattedRut, displayName, correo }
+) => {
+  if (!formattedRut) return;
+  const existingPatient = await client.query(
+    'SELECT id FROM pacientes WHERE rut = $1 AND usuario_id IS NULL AND activo = TRUE',
+    [formattedRut]
+  );
+  if (existingPatient.rowCount > 0) {
+    await client.query(
+      'UPDATE pacientes SET usuario_id = $1, actualizado_en = NOW() WHERE id = $2',
+      [userId, existingPatient.rows[0].id]
+    );
+    return;
+  }
+  if (!empresaId) return;
+
+  const nameParts = displayName.split(' ');
+  const nombres = nameParts[0] || displayName;
+  const apellidos = nameParts.slice(1).join(' ') || 'Sin especificar';
+  await client.query(
+    `INSERT INTO pacientes (usuario_id, empresa_id, rut, nombres, apellidos, fecha_nacimiento, correo, creado_por)
+     VALUES ($1, $2, $3, $4, $5, '1980-01-01', $6, $1)`,
+    [userId, empresaId, formattedRut, nombres, apellidos, correo.trim().toLowerCase()]
+  );
+};
+
 // POST /api/auth/register (RF-2.1)
 const register = async (req, res, next) => {
   const client = await db.getClient();
@@ -325,35 +353,13 @@ const register = async (req, res, next) => {
       );
     }
 
-    // Vincular con ficha de paciente si ya existía por RUT o correo
-    if (formattedRut) {
-      const existingPatient = await client.query(
-        'SELECT id FROM pacientes WHERE rut = $1 AND usuario_id IS NULL AND activo = TRUE',
-        [formattedRut]
-      );
-      if (existingPatient.rowCount > 0) {
-        await client.query(
-          'UPDATE pacientes SET usuario_id = $1, actualizado_en = NOW() WHERE id = $2',
-          [newUser.id, existingPatient.rows[0].id]
-        );
-      } else if (defaultEmpresaId) {
-        const nameParts = displayName.split(' ');
-        const nombres = nameParts[0] || displayName;
-        const apellidos = nameParts.slice(1).join(' ') || 'Sin especificar';
-        await client.query(
-          `INSERT INTO pacientes (usuario_id, empresa_id, rut, nombres, apellidos, fecha_nacimiento, correo, creado_por)
-           VALUES ($1, $2, $3, $4, $5, '1980-01-01', $6, $1)`,
-          [
-            newUser.id,
-            defaultEmpresaId,
-            formattedRut,
-            nombres,
-            apellidos,
-            correo.trim().toLowerCase(),
-          ]
-        );
-      }
-    }
+    await linkOrCreatePatientProfile(client, {
+      userId: newUser.id,
+      empresaId: defaultEmpresaId,
+      formattedRut,
+      displayName,
+      correo,
+    });
 
     await client.query('COMMIT');
 
