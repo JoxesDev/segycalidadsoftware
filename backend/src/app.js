@@ -47,20 +47,42 @@ app.use(
   })
 );
 
-// Configuración estricta de CORS (Sec. 4.2)
+const isSameOriginHost = (origin, req) => {
+  try {
+    const originHost = new URL(origin).host.toLowerCase();
+    const requestHost = String(
+      req.headers['x-forwarded-host'] || req.headers.host || ''
+    )
+      .split(',')[0]
+      .trim()
+      .toLowerCase();
+    return Boolean(requestHost) && originHost === requestHost;
+  } catch {
+    return false;
+  }
+};
+
+// Configuración estricta de CORS (Sec. 4.2): permite lista explícita o mismo origen detrás de proxy TLS/Nginx
 app.use(
-  cors({
-    origin: (origin, callback) => {
-      if (!origin || config.corsOrigins.includes(origin)) {
-        return callback(null, true);
-      }
+  cors((req, callback) => {
+    const origin = req.headers.origin;
+    const allowed =
+      !origin ||
+      config.corsOrigins.includes(origin) ||
+      isSameOriginHost(origin, req);
+
+    if (!allowed) {
       const err = new Error('Origen no permitido por la política CORS.');
       err.statusCode = 403;
       return callback(err);
-    },
-    credentials: true,
-    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
+    }
+
+    return callback(null, {
+      origin: true,
+      credentials: true,
+      methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+      allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
+    });
   })
 );
 

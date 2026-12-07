@@ -426,4 +426,19 @@ describe('Pruebas de Integración API RESTful Cuidarte+ (RF-1 a RF-5 / NFR-SEG)'
     expect(res.body.summary.alertas).toBe(2);
     expect(res.body.data).toHaveLength(1);
   });
+
+  test('CP-15 | CORS permite mismo origen detrás de proxy AWS y bloquea orígenes externos (403)', async () => {
+    db.checkConnection.mockResolvedValueOnce({ server_time: '2026-06-25T12:00:00Z' });
+    const sameOriginRes = await request(app)
+      .get('/api/health')
+      .set('Host', '54.123.45.67:8080')
+      .set('Origin', 'http://54.123.45.67:8080');
+    expect(sameOriginRes.statusCode).toBe(200);
+
+    const foreignRes = await request(app)
+      .get('/api/health')
+      .set('Host', '54.123.45.67:8080')
+      .set('Origin', 'https://malicious.example');
+    expect(foreignRes.statusCode).toBe(403);
+  });
 });
