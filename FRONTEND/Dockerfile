@@ -3,8 +3,8 @@ FROM node:20 AS builder
 
 WORKDIR /app
 
-# Argumento para la URL de la API
-ARG VITE_API_URL=http://localhost:4000
+# Argumento para la URL de la API (por defecto usa proxy /api en Nginx)
+ARG VITE_API_URL=/api
 
 # Copiar archivos de dependencias
 COPY package*.json ./
