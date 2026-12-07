@@ -1,10 +1,2 @@
-node_modules/
-dist/
-coverage/
-.env
-backend/.env
-frontend/.env
-backend/storage/
-backups/
-*.log
-.DS_Store
+BACKEND/node_modules
+FRONTEND/node_modules
