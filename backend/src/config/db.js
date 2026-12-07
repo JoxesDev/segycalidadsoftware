@@ -2,8 +2,20 @@ const { Pool } = require('pg');
 const config = require('./env');
 const logger = require('../utils/logger');
 
+const poolConfig = config.dbHost
+  ? {
+      host: config.dbHost,
+      port: config.dbPort,
+      user: config.dbUser,
+      password: config.dbPassword,
+      database: config.dbName,
+    }
+  : {
+      connectionString: config.databaseUrl,
+    };
+
 const pool = new Pool({
-  connectionString: config.databaseUrl,
+  ...poolConfig,
   max: 25, // Soporta concurrencia NFR-PERF-3
   idleTimeoutMillis: 30000,
   connectionTimeoutMillis: 5000,
