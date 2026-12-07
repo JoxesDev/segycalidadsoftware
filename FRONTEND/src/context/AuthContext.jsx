@@ -54,7 +54,7 @@ export default function AuthProvider({ children }) {
         console.error("Error al decodificar JWT:", error);
       }
 
-      // Crear objeto user con nombre_usuario y todo el contenido descifrado del token
+      // Crear objeto user con nombre_usuario y el contenido completo descifrado del token
       const userData = {
         nombre_usuario,
         ...(decodedToken || {}),

@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from "react";
+import { useState } from "react";
 import { api } from "../../lib/api";
 import {
   Card,
@@ -10,21 +10,126 @@ import {
   Button,
   Divider,
   Alert,
+  Tabs,
+  Tab,
 } from "@mui/material";
 import PeopleIcon from "@mui/icons-material/People";
 import AddIcon from "@mui/icons-material/Add";
 import SearchIcon from "@mui/icons-material/Search";
+import EditIcon from "@mui/icons-material/Edit";
+import ListIcon from "@mui/icons-material/List";
 import { useAuth } from "../../hooks/useAuth";
 import { toast } from "sonner";
 import PacientesTabCreate from "./PacientesTabCreate";
 import { formatRut, RutFormat } from "@fdograph/rut-utilities";
 import { normalizeRut } from "../../lib/utils";
-import { useNavigate } from "react-router-dom";
-import EditIcon from "@mui/icons-material/Edit";
+import { buildPacienteFormValues } from "../../lib/pacienteDefaults";
 import ExamenesTabList from "../examenes/ExamenesTabList";
 import ExamenForm from "../examenes/ExamenForm";
-import { Tabs, Tab } from "@mui/material";
-import ListIcon from "@mui/icons-material/List";
+
+function PacienteInfoCard({ paciente, onEdit }) {
+  const fullName = `${paciente.primer_nombre} ${paciente.apellido_paterno} ${
+    paciente.apellido_materno || ""
+  }`.trim();
+
+  return (
+    <Card sx={{ boxShadow: "0 2px 8px rgba(0,0,0,0.1)" }}>
+      <Box sx={{ p: 3 }}>
+        <Stack
+          direction="row"
+          spacing={2}
+          justifyContent="space-between"
+          alignItems="flex-start"
+        >
+          <Box sx={{ flex: 1 }}>
+            <Typography variant="h6" sx={{ fontWeight: 600, mb: 2 }}>
+              Información del Paciente
+            </Typography>
+            <Stack spacing={1.5}>
+              <Typography variant="body1">
+                <strong>Nombre:</strong> {fullName}
+              </Typography>
+              <Typography variant="body1">
+                <strong>RUT:</strong> {paciente.rut}
+              </Typography>
+              <Typography variant="body1">
+                <strong>Email:</strong> {paciente.email || "-"}
+              </Typography>
+              <Typography variant="body1">
+                <strong>Teléfono:</strong> {paciente.telefono || "-"}
+              </Typography>
+              {paciente.fecha_nacimiento && (
+                <Typography variant="body1">
+                  <strong>Fecha de Nacimiento:</strong>{" "}
+                  {new Date(paciente.fecha_nacimiento).toLocaleDateString(
+                    "es-CL"
+                  )}
+                </Typography>
+              )}
+            </Stack>
+          </Box>
+          <Button variant="outlined" startIcon={<EditIcon />} onClick={onEdit}>
+            Editar Paciente
+          </Button>
+        </Stack>
+      </Box>
+    </Card>
+  );
+}
+
+function PacienteExamenesCard({
+  role,
+  tabExamenes,
+  onTabChange,
+  examenesPaciente,
+  onLoadExamenes,
+  onExamenEdit,
+  onExamenCreateSuccess,
+  editandoExamenId,
+  pacienteId,
+}) {
+  return (
+    <Card sx={{ boxShadow: "0 2px 8px rgba(0,0,0,0.1)" }}>
+      <Box sx={{ borderBottom: 1, borderColor: "divider" }}>
+        <Tabs value={tabExamenes} onChange={onTabChange}>
+          <Tab
+            label="Listar Exámenes"
+            icon={<ListIcon />}
+            iconPosition="start"
+            className="!min-h-[auto] !h-auto !pt-4"
+          />
+          {(role === "medico" || role === "admin") && (
+            <Tab
+              label="Nuevo Examen"
+              icon={<AddIcon />}
+              iconPosition="start"
+              className="!min-h-[auto] !h-auto !pt-4"
+            />
+          )}
+        </Tabs>
+      </Box>
+
+      {tabExamenes === 0 && (
+        <Box sx={{ p: 3 }}>
+          <ExamenesTabList
+            items={examenesPaciente}
+            onLoad={onLoadExamenes}
+            onEdit={onExamenEdit}
+          />
+        </Box>
+      )}
+      {tabExamenes === 1 && (
+        <Box sx={{ p: 3 }}>
+          <ExamenForm
+            onSuccess={onExamenCreateSuccess}
+            examenId={editandoExamenId}
+            pacienteIdPreseleccionado={pacienteId}
+          />
+        </Box>
+      )}
+    </Card>
+  );
+}
 
 export default function PacientesList() {
   const [searching, setSearching] = useState(false);
@@ -37,7 +142,16 @@ export default function PacientesList() {
   const [editandoExamenId, setEditandoExamenId] = useState(null);
   const [busquedaRealizada, setBusquedaRealizada] = useState(false);
   const { role } = useAuth();
-  const navigate = useNavigate();
+
+  const fetchExamenesPaciente = async (pacienteId) => {
+    try {
+      const { data } = await api.get(`/examenes/paciente/${pacienteId}`);
+      setExamenesPaciente(data || []);
+    } catch (error) {
+      console.error("Error al cargar exámenes:", error);
+      setExamenesPaciente([]);
+    }
+  };
 
   const buscarPorRut = async () => {
     if (!rutBuscado.trim()) {
@@ -50,21 +164,10 @@ export default function PacientesList() {
       setBusquedaRealizada(true);
       const rutNormalizado = normalizeRut(rutBuscado);
       const { data } = await api.get(`/pacientes/buscar/rut/${rutNormalizado}`);
-      
-      // Paciente encontrado
       setPacienteEncontrado(data);
       setMostrarFormulario(false);
-      
-      // Cargar exámenes del paciente
-      try {
-        const { data: examenesData } = await api.get(`/examenes/paciente/${data.id}`);
-        setExamenesPaciente(examenesData || []);
-      } catch (error) {
-        console.error("Error al cargar exámenes:", error);
-        setExamenesPaciente([]);
-      }
+      await fetchExamenesPaciente(data.id);
     } catch (error) {
-      // Paciente no encontrado
       if (error.response?.status === 404) {
         setPacienteEncontrado(null);
         setExamenesPaciente([]);
@@ -83,16 +186,21 @@ export default function PacientesList() {
     }
   };
 
-  const handleCreateSuccess = async () => {
+  const refreshOrResetAfterSave = async () => {
     setMostrarFormulario(false);
     setEditandoPaciente(false);
-    // Si hay un RUT buscado, buscar el paciente nuevamente
     if (rutBuscado) {
       await buscarPorRut();
     } else {
-      // Si no hay RUT, limpiar todo
       setPacienteEncontrado(null);
       setExamenesPaciente([]);
+    }
+  };
+
+  const handleCancelEdit = async () => {
+    setEditandoPaciente(false);
+    if (rutBuscado) {
+      await buscarPorRut();
     }
   };
 
@@ -104,33 +212,21 @@ export default function PacientesList() {
   const handleExamenCreateSuccess = async () => {
     setTabExamenes(0);
     setEditandoExamenId(null);
-    // Recargar exámenes del paciente
     if (pacienteEncontrado) {
-      try {
-        const { data: examenesData } = await api.get(`/examenes/paciente/${pacienteEncontrado.id}`);
-        setExamenesPaciente(examenesData || []);
-      } catch (error) {
-        console.error("Error al cargar exámenes:", error);
-      }
+      await fetchExamenesPaciente(pacienteEncontrado.id);
     }
   };
 
-  const handleTabExamenesChange = (event, newValue) => {
+  const handleTabExamenesChange = (_, newValue) => {
     setTabExamenes(newValue);
     if (newValue === 0) {
       setEditandoExamenId(null);
     }
   };
 
-  const loadExamenes = async () => {
+  const loadExamenes = () => {
     if (pacienteEncontrado) {
-      try {
-        const { data: examenesData } = await api.get(`/examenes/paciente/${pacienteEncontrado.id}`);
-        setExamenesPaciente(examenesData || []);
-      } catch (error) {
-        console.error("Error al cargar exámenes:", error);
-        setExamenesPaciente([]);
-      }
+      fetchExamenesPaciente(pacienteEncontrado.id);
     }
   };
 
@@ -148,7 +244,6 @@ export default function PacientesList() {
         </div>
       </div>
 
-      {/* Búsqueda por RUT */}
       <Card sx={{ boxShadow: "0 2px 8px rgba(0,0,0,0.1)" }}>
         <Box sx={{ p: 3 }}>
           <Stack direction="row" spacing={2} alignItems="flex-start">
@@ -156,15 +251,12 @@ export default function PacientesList() {
               label="Buscar por RUT"
               value={rutBuscado}
               onChange={(e) => {
-                // Solo actualizar el valor sin formato mientras se escribe
                 setRutBuscado(e.target.value);
-                // Resetear el estado de búsqueda cuando se modifica el RUT
                 setBusquedaRealizada(false);
                 setPacienteEncontrado(null);
                 setExamenesPaciente([]);
               }}
               onBlur={(e) => {
-                // Aplicar formato solo al salir del campo
                 const formatted = formatRut(e.target.value, RutFormat.DOTS_DASH);
                 setRutBuscado(formatted);
               }}
@@ -199,7 +291,6 @@ export default function PacientesList() {
         </Box>
       </Card>
 
-      {/* Resultado de búsqueda */}
       {searching && (
         <Stack spacing={2} alignItems="center" sx={{ py: 4 }}>
           <CircularProgress />
@@ -209,88 +300,24 @@ export default function PacientesList() {
 
       {!searching && pacienteEncontrado && !editandoPaciente && (
         <>
-          {/* Información del paciente */}
-          <Card sx={{ boxShadow: "0 2px 8px rgba(0,0,0,0.1)" }}>
-            <Box sx={{ p: 3 }}>
-              <Stack direction="row" spacing={2} justifyContent="space-between" alignItems="flex-start">
-                <Box sx={{ flex: 1 }}>
-                  <Typography variant="h6" sx={{ fontWeight: 600, mb: 2 }}>
-                    Información del Paciente
-                  </Typography>
-                  <Stack spacing={1.5}>
-                    <Typography variant="body1">
-                      <strong>Nombre:</strong> {`${pacienteEncontrado.primer_nombre} ${pacienteEncontrado.apellido_paterno} ${pacienteEncontrado.apellido_materno || ""}`.trim()}
-                    </Typography>
-                    <Typography variant="body1">
-                      <strong>RUT:</strong> {pacienteEncontrado.rut}
-                    </Typography>
-                    <Typography variant="body1">
-                      <strong>Email:</strong> {pacienteEncontrado.email || "-"}
-                    </Typography>
-                    <Typography variant="body1">
-                      <strong>Teléfono:</strong> {pacienteEncontrado.telefono || "-"}
-                    </Typography>
-                    {pacienteEncontrado.fecha_nacimiento && (
-                      <Typography variant="body1">
-                        <strong>Fecha de Nacimiento:</strong> {new Date(pacienteEncontrado.fecha_nacimiento).toLocaleDateString("es-CL")}
-                      </Typography>
-                    )}
-                  </Stack>
-                </Box>
-                <Button
-                  variant="outlined"
-                  startIcon={<EditIcon />}
-                  onClick={() => {
-                    setEditandoPaciente(true);
-                    setMostrarFormulario(false);
-                  }}
-                >
-                  Editar Paciente
-                </Button>
-              </Stack>
-            </Box>
-          </Card>
-
-          {/* Tabla de exámenes con funcionalidad completa */}
-          <Card sx={{ boxShadow: "0 2px 8px rgba(0,0,0,0.1)" }}>
-            <Box sx={{ borderBottom: 1, borderColor: "divider" }}>
-              <Tabs value={tabExamenes} onChange={handleTabExamenesChange}>
-                <Tab
-                  label="Listar Exámenes"
-                  icon={<ListIcon />}
-                  iconPosition="start"
-                  className="!min-h-[auto] !h-auto !pt-4"
-                />
-                {(role === "medico" || role === "admin") && (
-                  <Tab
-                    label="Nuevo Examen"
-                    icon={<AddIcon />}
-                    iconPosition="start"
-                    className="!min-h-[auto] !h-auto !pt-4"
-                  />
-                )}
-              </Tabs>
-            </Box>
-
-            {tabExamenes === 0 && (
-              <Box sx={{ p: 3 }}>
-                <ExamenesTabList
-                  items={examenesPaciente}
-                  onLoad={loadExamenes}
-                  onEdit={handleExamenEdit}
-                />
-              </Box>
-            )}
-            {tabExamenes === 1 && (
-              <Box sx={{ p: 3 }}>
-                <ExamenForm
-                  onSuccess={handleExamenCreateSuccess}
-                  examenId={editandoExamenId}
-                  pacienteIdPreseleccionado={pacienteEncontrado?.id}
-                />
-              </Box>
-            )}
-          </Card>
+          <PacienteInfoCard
+            paciente={pacienteEncontrado}
+            onEdit={() => {
+              setEditandoPaciente(true);
+              setMostrarFormulario(false);
+            }}
+          />
+          <PacienteExamenesCard
+            role={role}
+            tabExamenes={tabExamenes}
+            onTabChange={handleTabExamenesChange}
+            examenesPaciente={examenesPaciente}
+            onLoadExamenes={loadExamenes}
+            onExamenEdit={handleExamenEdit}
+            onExamenCreateSuccess={handleExamenCreateSuccess}
+            editandoExamenId={editandoExamenId}
+            pacienteId={pacienteEncontrado.id}
+          />
         </>
       )}
 
@@ -298,7 +325,8 @@ export default function PacientesList() {
         <Card sx={{ boxShadow: "0 2px 8px rgba(0,0,0,0.1)" }}>
           <Box sx={{ p: 3 }}>
             <Alert severity="warning" sx={{ mb: 2 }}>
-              El paciente con RUT {rutBuscado} no se encuentra registrado en el sistema.
+              El paciente con RUT {rutBuscado} no se encuentra registrado en el
+              sistema.
             </Alert>
             <Button
               variant="contained"
@@ -311,11 +339,16 @@ export default function PacientesList() {
         </Card>
       )}
 
-      {/* Formulario de registro (cuando no existe el paciente) */}
       {mostrarFormulario && !editandoPaciente && (
         <Card sx={{ boxShadow: "0 2px 8px rgba(0,0,0,0.1)" }}>
           <Box sx={{ p: 3 }}>
-            <Stack direction="row" spacing={2} justifyContent="space-between" alignItems="center" sx={{ mb: 2 }}>
+            <Stack
+              direction="row"
+              spacing={2}
+              justifyContent="space-between"
+              alignItems="center"
+              sx={{ mb: 2 }}
+            >
               <Typography variant="h6" sx={{ fontWeight: 600 }}>
                 Registrar Nuevo Paciente
               </Typography>
@@ -330,94 +363,34 @@ export default function PacientesList() {
               </Button>
             </Stack>
             <Divider sx={{ mb: 3 }} />
-            <PacientesTabCreate 
-              onSuccess={handleCreateSuccess}
-              initialValues={{
-                rut: rutBuscado,
-                primer_nombre: "",
-                apellido_paterno: "",
-                apellido_materno: "",
-                fecha_nacimiento: "",
-                sexo: "",
-                nacionalidad: "",
-                estado_civil: "",
-                email: "",
-                telefono: "",
-                direccion: "",
-                contacto_emergencia_nombre: "",
-                contacto_emergencia_telefono: "",
-                contacto_emergencia_relacion: "",
-                tipo_prevision: "",
-                tiene_convenio: false,
-                grupo_sanguineo: "",
-                alergias: "",
-                enfermedades_cronicas: "",
-                discapacidades: "",
-                observaciones_medicas_generales: "",
-              }}
+            <PacientesTabCreate
+              onSuccess={refreshOrResetAfterSave}
+              initialValues={buildPacienteFormValues({ rut: rutBuscado })}
             />
           </Box>
         </Card>
       )}
 
-      {/* Formulario de edición */}
       {editandoPaciente && pacienteEncontrado && (
         <Card sx={{ boxShadow: "0 2px 8px rgba(0,0,0,0.1)" }}>
           <Box sx={{ p: 3 }}>
-            <Stack direction="row" spacing={2} justifyContent="flex-end" alignItems="center" sx={{ mb: 2 }}>
-              <Button
-                variant="outlined"
-                onClick={async () => {
-                  setEditandoPaciente(false);
-                  // Restaurar el estado anterior: buscar el paciente nuevamente con el RUT que tenía
-                  if (rutBuscado) {
-                    await buscarPorRut();
-                  }
-                }}
-              >
+            <Stack
+              direction="row"
+              spacing={2}
+              justifyContent="flex-end"
+              alignItems="center"
+              sx={{ mb: 2 }}
+            >
+              <Button variant="outlined" onClick={handleCancelEdit}>
                 Cancelar
               </Button>
             </Stack>
             <Divider sx={{ mb: 3 }} />
-            <PacientesTabCreate 
-              onSuccess={async () => {
-                setEditandoPaciente(false);
-                // Después de actualizar, buscar nuevamente para refrescar los datos
-                if (rutBuscado) {
-                  await buscarPorRut();
-                }
-              }}
-              onCancel={async () => {
-                setEditandoPaciente(false);
-                // Restaurar el estado anterior: buscar el paciente nuevamente con el RUT que tenía
-                if (rutBuscado) {
-                  await buscarPorRut();
-                }
-              }}
+            <PacientesTabCreate
+              onSuccess={refreshOrResetAfterSave}
+              onCancel={handleCancelEdit}
               pacienteId={pacienteEncontrado.id}
-              initialValues={{
-                rut: pacienteEncontrado.rut,
-                primer_nombre: pacienteEncontrado.primer_nombre || "",
-                apellido_paterno: pacienteEncontrado.apellido_paterno || "",
-                apellido_materno: pacienteEncontrado.apellido_materno || "",
-                fecha_nacimiento: pacienteEncontrado.fecha_nacimiento ? pacienteEncontrado.fecha_nacimiento.split("T")[0] : "",
-                sexo: pacienteEncontrado.sexo || "",
-                nacionalidad: pacienteEncontrado.nacionalidad || "",
-                estado_civil: pacienteEncontrado.estado_civil || "",
-                email: pacienteEncontrado.email || "",
-                telefono: pacienteEncontrado.telefono || "",
-                direccion: pacienteEncontrado.direccion || "",
-                contacto_emergencia_nombre: pacienteEncontrado.contacto_emergencia_nombre || "",
-                contacto_emergencia_telefono: pacienteEncontrado.contacto_emergencia_telefono || "",
-                contacto_emergencia_relacion: pacienteEncontrado.contacto_emergencia_relacion || "",
-                tipo_prevision: pacienteEncontrado.tipo_prevision || "",
-                tiene_convenio: pacienteEncontrado.tiene_convenio || false,
-                grupo_sanguineo: pacienteEncontrado.grupo_sanguineo || "",
-                alergias: pacienteEncontrado.alergias || "",
-                enfermedades_cronicas: pacienteEncontrado.enfermedades_cronicas || "",
-                discapacidades: pacienteEncontrado.discapacidades || "",
-                observaciones_medicas_generales: pacienteEncontrado.observaciones_medicas_generales || "",
-              }}
+              initialValues={buildPacienteFormValues(pacienteEncontrado)}
             />
           </Box>
         </Card>

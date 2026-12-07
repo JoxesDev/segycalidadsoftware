@@ -19,11 +19,11 @@ import {
 } from "@mui/material";
 import LocalHospitalIcon from "@mui/icons-material/LocalHospital";
 import UploadIcon from "@mui/icons-material/Upload";
-import DownloadIcon from "@mui/icons-material/Download";
 import DeleteIcon from "@mui/icons-material/Delete";
 import DescriptionIcon from "@mui/icons-material/Description";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import { api } from "../../lib/api";
+import { downloadDocumentById, uploadExamenDocuments } from "../../lib/downloadDoc";
 import { toast } from "sonner";
 import { useFormik } from "formik";
 import * as yup from "yup";
@@ -45,7 +45,203 @@ const examenSchema = yup.object().shape({
   notas: yup.string().max(2000).optional(),
 });
 
-export default function ExamenForm({ onSuccess, examenId, pacienteIdPreseleccionado }) {
+function getDropzoneHeading(isDragActive, uploading) {
+  if (isDragActive) return "Suelta los archivos aquí";
+  if (uploading) return "Subiendo documentos...";
+  return "Arrastra archivos aquí";
+}
+
+function getSubmitLabel(loading, examenId) {
+  if (loading) {
+    return examenId ? "Actualizando..." : "Creando...";
+  }
+  return examenId ? "Actualizar Examen" : "Crear Examen";
+}
+
+function PendingFilesList({ files, onRemove }) {
+  if (files.length === 0) return null;
+
+  return (
+    <Box sx={{ mt: 3 }}>
+      <Typography variant="subtitle1" sx={{ fontWeight: 600, mb: 2 }}>
+        Archivos listos para subir ({files.length})
+      </Typography>
+      <Stack spacing={1}>
+        {files.map((file, index) => (
+          <Paper
+            key={`${file.name}-${file.size}-${file.lastModified}`}
+            sx={{
+              p: 2,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              "&:hover": { bgcolor: "action.hover" },
+            }}
+          >
+            <Stack direction="row" spacing={2} alignItems="center" sx={{ flex: 1 }}>
+              <DescriptionIcon color="primary" />
+              <Box sx={{ flex: 1 }}>
+                <Typography variant="body1">{file.name}</Typography>
+                <Typography variant="caption" color="text.secondary">
+                  {(file.size / 1024 / 1024).toFixed(2)} MB
+                </Typography>
+              </Box>
+            </Stack>
+            <IconButton
+              color="error"
+              onClick={() => onRemove(index)}
+              aria-label={`Eliminar ${file.name}`}
+            >
+              <DeleteIcon />
+            </IconButton>
+          </Paper>
+        ))}
+      </Stack>
+    </Box>
+  );
+}
+
+function UploadedDocumentsList({ documentos, onDownload, onDelete }) {
+  if (documentos.length === 0) return null;
+
+  return (
+    <Box sx={{ mt: 3 }}>
+      <Typography variant="subtitle1" sx={{ fontWeight: 600, mb: 2 }}>
+        Documentos subidos ({documentos.length})
+      </Typography>
+      <Stack spacing={1}>
+        {documentos.map((doc) => (
+          <Paper
+            key={doc.id}
+            sx={{
+              p: 2,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              "&:hover": { bgcolor: "action.hover" },
+            }}
+          >
+            <Stack direction="row" spacing={2} alignItems="center" sx={{ flex: 1 }}>
+              <DescriptionIcon color="primary" />
+              <Box sx={{ flex: 1 }}>
+                <Typography variant="body1">
+                  {doc.nombre_archivo || `Archivo ${doc.id}`}
+                </Typography>
+                <Typography variant="caption" color="text.secondary">
+                  {new Date(doc.created_at).toLocaleDateString()}
+                </Typography>
+              </Box>
+            </Stack>
+            <Stack direction="row" spacing={1}>
+              <Button
+                variant="outlined"
+                startIcon={<VisibilityIcon />}
+                onClick={() => onDownload(doc.id)}
+              >
+                Ver Documento
+              </Button>
+              <IconButton
+                color="error"
+                onClick={() => onDelete(doc.id, doc.nombre_archivo)}
+                aria-label={`Eliminar ${doc.nombre_archivo}`}
+              >
+                <DeleteIcon />
+              </IconButton>
+            </Stack>
+          </Paper>
+        ))}
+      </Stack>
+    </Box>
+  );
+}
+
+function DocumentosSection({
+  examenId,
+  getRootProps,
+  getInputProps,
+  isDragActive,
+  uploading,
+  pendingFiles,
+  documentos,
+  onRemovePending,
+  onDownload,
+  onDelete,
+}) {
+  return (
+    <>
+      <Divider sx={{ my: 2 }} />
+      <Box>
+        <Typography variant="h6" sx={{ fontWeight: 600, mb: 2 }}>
+          Documentos del Examen
+        </Typography>
+        <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+          {examenId
+            ? "Sube las cartas múltiples de resultados de exámenes médicos"
+            : "Selecciona los documentos que deseas subir. Se subirán automáticamente al crear el examen."}
+        </Typography>
+
+        <Box
+          {...getRootProps()}
+          sx={{
+            border: "2px dashed",
+            borderColor: isDragActive ? "primary.main" : "grey.300",
+            borderRadius: 2,
+            p: 4,
+            textAlign: "center",
+            cursor: uploading ? "not-allowed" : "pointer",
+            bgcolor: isDragActive ? "action.hover" : "background.paper",
+            transition: "all 0.2s",
+            opacity: uploading ? 0.6 : 1,
+            "&:hover": {
+              borderColor: uploading ? "grey.300" : "primary.main",
+              bgcolor: uploading ? "background.paper" : "action.hover",
+            },
+          }}
+        >
+          <input {...getInputProps()} />
+          <UploadIcon sx={{ fontSize: 48, color: "text.secondary", mb: 2 }} />
+          <Typography variant="h6" sx={{ mb: 1 }}>
+            {getDropzoneHeading(isDragActive, uploading)}
+          </Typography>
+          <Typography variant="body2" color="text.secondary">
+            o haz clic para seleccionar archivos
+          </Typography>
+          <Typography
+            variant="caption"
+            color="text.secondary"
+            sx={{ mt: 1, display: "block" }}
+          >
+            Solo se permiten archivos PDF (máximo 5MB por archivo)
+          </Typography>
+        </Box>
+
+        {!examenId && (
+          <PendingFilesList files={pendingFiles} onRemove={onRemovePending} />
+        )}
+        {examenId && (
+          <UploadedDocumentsList
+            documentos={documentos}
+            onDownload={onDownload}
+            onDelete={onDelete}
+          />
+        )}
+      </Box>
+    </>
+  );
+}
+
+const CLINICAL_TEXT_FIELDS = [
+  { name: "diagnosis", label: "Diagnóstico", rows: 3 },
+  { name: "tratamiento", label: "Tratamiento", rows: 3 },
+  { name: "observaciones", label: "Observaciones", rows: 3 },
+  { name: "notas", label: "Notas", rows: 2 },
+];
+
+export default function ExamenForm({
+  onSuccess,
+  examenId,
+  pacienteIdPreseleccionado,
+}) {
   const { role } = useAuth();
   const [loading, setLoading] = useState(false);
   const [tiposExamen, setTiposExamen] = useState([]);
@@ -54,6 +250,33 @@ export default function ExamenForm({ onSuccess, examenId, pacienteIdPreseleccion
   const [documentos, setDocumentos] = useState([]);
   const [uploading, setUploading] = useState(false);
   const [pendingFiles, setPendingFiles] = useState([]);
+
+  const loadDocumentos = async (targetExamenId = examenId) => {
+    if (!targetExamenId) return;
+    try {
+      const { data } = await api.get(`/documentos/examen/${targetExamenId}`);
+      setDocumentos(data || []);
+    } catch (error) {
+      console.error("Error al cargar documentos:", error);
+    }
+  };
+
+  const uploadFiles = async (files, targetExamenId, pacienteId) => {
+    if (files.length === 0 || !pacienteId) return;
+    setUploading(true);
+    try {
+      await uploadExamenDocuments(files, targetExamenId, pacienteId);
+      toast.success("Documentos subidos exitosamente");
+      setPendingFiles([]);
+      if (targetExamenId) {
+        loadDocumentos(targetExamenId);
+      }
+    } catch {
+      toast.error("Error al subir documentos");
+    } finally {
+      setUploading(false);
+    }
+  };
 
   const formik = useFormik({
     initialValues: {
@@ -68,18 +291,15 @@ export default function ExamenForm({ onSuccess, examenId, pacienteIdPreseleccion
     onSubmit: async (values) => {
       setLoading(true);
       try {
-        let nuevoExamenId = examenId;
         if (examenId) {
           await api.put(`/examenes/${examenId}`, values);
           toast.success("Examen actualizado exitosamente");
         } else {
           const { data } = await api.post("/examenes", values);
-          nuevoExamenId = data?.id;
+          const nuevoExamenId = data?.id;
           toast.success("Examen creado exitosamente");
-
-          // Subir documentos pendientes si hay
           if (pendingFiles.length > 0 && nuevoExamenId) {
-            await uploadPendingFiles(nuevoExamenId, values.paciente_id);
+            await uploadFiles(pendingFiles, nuevoExamenId, values.paciente_id);
           }
         }
         formik.resetForm();
@@ -102,8 +322,6 @@ export default function ExamenForm({ onSuccess, examenId, pacienteIdPreseleccion
       ]);
       setTiposExamen(tiposRes.data || []);
       setPacientes(pacientesRes.data || []);
-      
-      // Si hay un paciente preseleccionado y no estamos editando, establecerlo
       if (pacienteIdPreseleccionado && !examenId) {
         formik.setFieldValue("paciente_id", pacienteIdPreseleccionado);
       }
@@ -125,66 +343,9 @@ export default function ExamenForm({ onSuccess, examenId, pacienteIdPreseleccion
         observaciones: data.observaciones || "",
         notas: data.notas || "",
       });
-      // Cargar documentos del examen
-      loadDocumentos();
+      loadDocumentos(examenId);
     } catch (error) {
       console.error("Error al cargar examen:", error);
-    }
-  };
-
-  const loadDocumentos = async () => {
-    if (!examenId) return;
-    try {
-      const { data } = await api.get(`/documentos/examen/${examenId}`);
-      setDocumentos(data || []);
-    } catch (error) {
-      console.error("Error al cargar documentos:", error);
-    }
-  };
-
-  const uploadPendingFiles = async (examenIdToUse, pacienteId) => {
-    if (pendingFiles.length === 0 || !pacienteId) return;
-
-    const formData = new FormData();
-    pendingFiles.forEach((file) => {
-      formData.append("documentos", file);
-    });
-    formData.append("examen_medico_id", examenIdToUse);
-    formData.append("paciente_id", pacienteId);
-
-    setUploading(true);
-    try {
-      await api.post("/documentos", formData, {
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
-      });
-      toast.success("Documentos subidos exitosamente");
-      setPendingFiles([]);
-      if (examenIdToUse) {
-        loadDocumentos();
-      }
-    } catch {
-      toast.error("Error al subir documentos");
-    } finally {
-      setUploading(false);
-    }
-  };
-
-  const handleDownloadDocument = async (documentoId) => {
-    try {
-      const response = await api.get(`/documentos/${documentoId}`, {
-        responseType: "blob",
-      });
-      const url = window.URL.createObjectURL(new Blob([response.data]));
-      const link = document.createElement("a");
-      link.href = url;
-      link.setAttribute("download", `documento-${documentoId}.pdf`);
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-    } catch {
-      toast.error("Error al descargar documento");
     }
   };
 
@@ -199,51 +360,23 @@ export default function ExamenForm({ onSuccess, examenId, pacienteIdPreseleccion
     try {
       await api.delete(`/documentos/${documentoId}`);
       toast.success("Documento eliminado");
-      loadDocumentos();
+      loadDocumentos(examenId);
     } catch {
       // El error ya se maneja en el interceptor
     }
   };
 
   const onDrop = async (acceptedFiles) => {
-    // Si estamos creando un examen, guardar archivos en estado temporal
-    if (!examenId) {
-      if (!formik.values.paciente_id) {
-        toast.error("Debe seleccionar un paciente primero");
-        return;
-      }
-      setPendingFiles((prev) => [...prev, ...acceptedFiles]);
-      toast.success(`${acceptedFiles.length} archivo(s) listo(s) para subir`);
-      return;
-    }
-
-    // Si estamos editando, subir directamente
     if (!formik.values.paciente_id) {
       toast.error("Debe seleccionar un paciente primero");
       return;
     }
-
-    const formData = new FormData();
-    acceptedFiles.forEach((file) => {
-      formData.append("documentos", file);
-    });
-    formData.append("examen_medico_id", examenId);
-    formData.append("paciente_id", formik.values.paciente_id);
-
-    setUploading(true);
-    try {
-      await api.post("/documentos", formData, {
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
-      });
-      toast.success("Documentos subidos exitosamente");
-      loadDocumentos();
-    } catch {
-      toast.error("Error al subir documentos");
-    } finally {
-      setUploading(false);
+    if (!examenId) {
+      setPendingFiles((prev) => [...prev, ...acceptedFiles]);
+      toast.success(`${acceptedFiles.length} archivo(s) listo(s) para subir`);
+      return;
     }
+    await uploadFiles(acceptedFiles, examenId, formik.values.paciente_id);
   };
 
   const removePendingFile = (index) => {
@@ -252,9 +385,7 @@ export default function ExamenForm({ onSuccess, examenId, pacienteIdPreseleccion
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
-    accept: {
-      "application/pdf": [".pdf"],
-    },
+    accept: { "application/pdf": [".pdf"] },
     multiple: true,
     disabled: uploading || loading,
   });
@@ -266,6 +397,8 @@ export default function ExamenForm({ onSuccess, examenId, pacienteIdPreseleccion
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [examenId]);
+
+  const canManageDocs = role === "medico" || role === "admin";
 
   return (
     <Stack spacing={3}>
@@ -299,7 +432,7 @@ export default function ExamenForm({ onSuccess, examenId, pacienteIdPreseleccion
                       (tipo) => tipo.id === formik.values.tipo_examen_medico_id
                     ) || null
                   }
-                  onChange={(event, newValue) => {
+                  onChange={(_, newValue) => {
                     formik.setFieldValue(
                       "tipo_examen_medico_id",
                       newValue ? newValue.id : ""
@@ -352,270 +485,40 @@ export default function ExamenForm({ onSuccess, examenId, pacienteIdPreseleccion
                   </Select>
                 </FormControl>
 
-                <TextField
-                  label="Diagnóstico"
-                  name="diagnosis"
-                  value={formik.values.diagnosis}
-                  onChange={formik.handleChange}
-                  onBlur={formik.handleBlur}
-                  error={
-                    formik.touched.diagnosis && Boolean(formik.errors.diagnosis)
-                  }
-                  helperText={
-                    formik.touched.diagnosis && formik.errors.diagnosis
-                  }
-                  fullWidth
-                  multiline
-                  rows={3}
-                />
+                {CLINICAL_TEXT_FIELDS.map((field) => (
+                  <TextField
+                    key={field.name}
+                    label={field.label}
+                    name={field.name}
+                    value={formik.values[field.name]}
+                    onChange={formik.handleChange}
+                    onBlur={formik.handleBlur}
+                    error={
+                      formik.touched[field.name] &&
+                      Boolean(formik.errors[field.name])
+                    }
+                    helperText={
+                      formik.touched[field.name] && formik.errors[field.name]
+                    }
+                    fullWidth
+                    multiline
+                    rows={field.rows}
+                  />
+                ))}
 
-                <TextField
-                  label="Tratamiento"
-                  name="tratamiento"
-                  value={formik.values.tratamiento}
-                  onChange={formik.handleChange}
-                  onBlur={formik.handleBlur}
-                  error={
-                    formik.touched.tratamiento &&
-                    Boolean(formik.errors.tratamiento)
-                  }
-                  helperText={
-                    formik.touched.tratamiento && formik.errors.tratamiento
-                  }
-                  fullWidth
-                  multiline
-                  rows={3}
-                />
-
-                <TextField
-                  label="Observaciones"
-                  name="observaciones"
-                  value={formik.values.observaciones}
-                  onChange={formik.handleChange}
-                  onBlur={formik.handleBlur}
-                  error={
-                    formik.touched.observaciones &&
-                    Boolean(formik.errors.observaciones)
-                  }
-                  helperText={
-                    formik.touched.observaciones && formik.errors.observaciones
-                  }
-                  fullWidth
-                  multiline
-                  rows={3}
-                />
-
-                <TextField
-                  label="Notas"
-                  name="notas"
-                  value={formik.values.notas}
-                  onChange={formik.handleChange}
-                  onBlur={formik.handleBlur}
-                  error={formik.touched.notas && Boolean(formik.errors.notas)}
-                  helperText={formik.touched.notas && formik.errors.notas}
-                  fullWidth
-                  multiline
-                  rows={2}
-                />
-
-                {/* Sección de Documentos - Disponible en creación y edición */}
-                {(role === "medico" || role === "admin") && (
-                  <>
-                    <Divider sx={{ my: 2 }} />
-                    <Box>
-                      <Typography variant="h6" sx={{ fontWeight: 600, mb: 2 }}>
-                        Documentos del Examen
-                      </Typography>
-                      <Typography
-                        variant="body2"
-                        color="text.secondary"
-                        sx={{ mb: 2 }}
-                      >
-                        {examenId
-                          ? "Sube las cartas múltiples de resultados de exámenes médicos"
-                          : "Selecciona los documentos que deseas subir. Se subirán automáticamente al crear el examen."}
-                      </Typography>
-
-                      {/* Dropzone para subir documentos */}
-                      <Box
-                        {...getRootProps()}
-                        sx={{
-                          border: "2px dashed",
-                          borderColor: isDragActive
-                            ? "primary.main"
-                            : "grey.300",
-                          borderRadius: 2,
-                          p: 4,
-                          textAlign: "center",
-                          cursor: uploading ? "not-allowed" : "pointer",
-                          bgcolor: isDragActive
-                            ? "action.hover"
-                            : "background.paper",
-                          transition: "all 0.2s",
-                          opacity: uploading ? 0.6 : 1,
-                          "&:hover": {
-                            borderColor: uploading
-                              ? "grey.300"
-                              : "primary.main",
-                            bgcolor: uploading
-                              ? "background.paper"
-                              : "action.hover",
-                          },
-                        }}
-                      >
-                        <input {...getInputProps()} />
-                        <UploadIcon
-                          sx={{ fontSize: 48, color: "text.secondary", mb: 2 }}
-                        />
-                        <Typography variant="h6" sx={{ mb: 1 }}>
-                          {isDragActive
-                            ? "Suelta los archivos aquí"
-                            : uploading
-                            ? "Subiendo documentos..."
-                            : "Arrastra archivos aquí"}
-                        </Typography>
-                        <Typography variant="body2" color="text.secondary">
-                          o haz clic para seleccionar archivos
-                        </Typography>
-                        <Typography
-                          variant="caption"
-                          color="text.secondary"
-                          sx={{ mt: 1, display: "block" }}
-                        >
-                          Solo se permiten archivos PDF (máximo 10MB por archivo)
-                        </Typography>
-                      </Box>
-
-                      {/* Lista de archivos pendientes (durante creación) */}
-                      {!examenId && pendingFiles.length > 0 && (
-                        <Box sx={{ mt: 3 }}>
-                          <Typography
-                            variant="subtitle1"
-                            sx={{ fontWeight: 600, mb: 2 }}
-                          >
-                            Archivos listos para subir ({pendingFiles.length})
-                          </Typography>
-                          <Stack spacing={1}>
-                            {pendingFiles.map((file, index) => (
-                              <Paper
-                                key={index}
-                                sx={{
-                                  p: 2,
-                                  display: "flex",
-                                  alignItems: "center",
-                                  justifyContent: "space-between",
-                                  "&:hover": {
-                                    bgcolor: "action.hover",
-                                  },
-                                }}
-                              >
-                                <Stack
-                                  direction="row"
-                                  spacing={2}
-                                  alignItems="center"
-                                  sx={{ flex: 1 }}
-                                >
-                                  <DescriptionIcon color="primary" />
-                                  <Box sx={{ flex: 1 }}>
-                                    <Typography variant="body1">
-                                      {file.name}
-                                    </Typography>
-                                    <Typography
-                                      variant="caption"
-                                      color="text.secondary"
-                                    >
-                                      {(file.size / 1024 / 1024).toFixed(2)} MB
-                                    </Typography>
-                                  </Box>
-                                </Stack>
-                                <IconButton
-                                  color="error"
-                                  onClick={() => removePendingFile(index)}
-                                  aria-label={`Eliminar ${file.name}`}
-                                >
-                                  <DeleteIcon />
-                                </IconButton>
-                              </Paper>
-                            ))}
-                          </Stack>
-                        </Box>
-                      )}
-
-                      {/* Lista de documentos existentes (durante edición) */}
-                      {examenId && documentos.length > 0 && (
-                        <Box sx={{ mt: 3 }}>
-                          <Typography
-                            variant="subtitle1"
-                            sx={{ fontWeight: 600, mb: 2 }}
-                          >
-                            Documentos subidos ({documentos.length})
-                          </Typography>
-                          <Stack spacing={1}>
-                            {documentos.map((doc) => (
-                              <Paper
-                                key={doc.id}
-                                sx={{
-                                  p: 2,
-                                  display: "flex",
-                                  alignItems: "center",
-                                  justifyContent: "space-between",
-                                  "&:hover": {
-                                    bgcolor: "action.hover",
-                                  },
-                                }}
-                              >
-                                <Stack
-                                  direction="row"
-                                  spacing={2}
-                                  alignItems="center"
-                                  sx={{ flex: 1 }}
-                                >
-                                  <DescriptionIcon color="primary" />
-                                  <Box sx={{ flex: 1 }}>
-                                    <Typography variant="body1">
-                                      {doc.nombre_archivo ||
-                                        `Archivo ${doc.id}`}
-                                    </Typography>
-                                    <Typography
-                                      variant="caption"
-                                      color="text.secondary"
-                                    >
-                                      {new Date(
-                                        doc.created_at
-                                      ).toLocaleDateString()}
-                                    </Typography>
-                                  </Box>
-                                </Stack>
-                                <Stack direction="row" spacing={1}>
-                                  <Button
-                                    variant="outlined"
-                                    startIcon={<VisibilityIcon />}
-                                    onClick={() =>
-                                      handleDownloadDocument(doc.id)
-                                    }
-                                  >
-                                    Ver Documento
-                                  </Button>
-                                  <IconButton
-                                    color="error"
-                                    onClick={() =>
-                                      handleDeleteDocument(
-                                        doc.id,
-                                        doc.nombre_archivo
-                                      )
-                                    }
-                                    aria-label={`Eliminar ${doc.nombre_archivo}`}
-                                  >
-                                    <DeleteIcon />
-                                  </IconButton>
-                                </Stack>
-                              </Paper>
-                            ))}
-                          </Stack>
-                        </Box>
-                      )}
-                    </Box>
-                  </>
+                {canManageDocs && (
+                  <DocumentosSection
+                    examenId={examenId}
+                    getRootProps={getRootProps}
+                    getInputProps={getInputProps}
+                    isDragActive={isDragActive}
+                    uploading={uploading}
+                    pendingFiles={pendingFiles}
+                    documentos={documentos}
+                    onRemovePending={removePendingFile}
+                    onDownload={downloadDocumentById}
+                    onDelete={handleDeleteDocument}
+                  />
                 )}
 
                 <Stack
@@ -630,13 +533,7 @@ export default function ExamenForm({ onSuccess, examenId, pacienteIdPreseleccion
                     startIcon={<LocalHospitalIcon />}
                     disabled={loading || loadingData || uploading}
                   >
-                    {loading
-                      ? examenId
-                        ? "Actualizando..."
-                        : "Creando..."
-                      : examenId
-                      ? "Actualizar Examen"
-                      : "Crear Examen"}
+                    {getSubmitLabel(loading, examenId)}
                   </Button>
                 </Stack>
               </Stack>

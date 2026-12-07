@@ -7,35 +7,16 @@ import {
   Divider,
 } from "@mui/material";
 import PrivacyIcon from "@mui/icons-material/Policy";
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
-import { Button } from "@mui/material";
-import { useNavigate } from "react-router-dom";
+import InfoPageHeader from "../../components/InfoPageHeader";
 
 export default function PoliticaPrivacidad() {
-  const navigate = useNavigate();
-
   return (
     <Stack spacing={3}>
-      <Box>
-        <Button
-          startIcon={<ArrowBackIcon />}
-          onClick={() => navigate(-1)}
-          sx={{ mb: 2 }}
-        >
-          Volver
-        </Button>
-        <Stack direction="row" spacing={2} alignItems="center">
-          <PrivacyIcon sx={{ fontSize: 40, color: "primary.main" }} />
-          <Box>
-            <Typography variant="h4" color="primary">
-              Política de Privacidad
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              Última actualización: {new Date().toLocaleDateString("es-CL")}
-            </Typography>
-          </Box>
-        </Stack>
-      </Box>
+      <InfoPageHeader
+        icon={<PrivacyIcon sx={{ fontSize: 40, color: "primary.main" }} />}
+        title="Política de Privacidad"
+        subtitle={`Última actualización: ${new Date().toLocaleDateString("es-CL")}`}
+      />
 
       <Card>
         <CardContent sx={{ p: 4 }}>

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, useCallback } from "react";
 import {
   IconButton,
   Stack,
@@ -12,12 +12,89 @@ import {
   DialogActions,
   Button,
 } from "@mui/material";
-import { MaterialReactTable } from "material-react-table";
-import { MRT_Localization_ES } from "material-react-table/locales/es";
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
 import { useAuth } from "../../hooks/useAuth";
 import { useNavigate } from "react-router-dom";
+import StyledDataTable from "../../components/StyledDataTable";
+
+function UsuarioNombreCell({ row }) {
+  const initial = row.original.nombre_usuario?.charAt(0)?.toUpperCase() || "U";
+  return (
+    <Stack direction="row" spacing={1.5} alignItems="center">
+      <Avatar
+        sx={{
+          bgcolor: "primary.main",
+          width: 32,
+          height: 32,
+          fontSize: "0.875rem",
+          color: "white",
+        }}
+      >
+        {initial}
+      </Avatar>
+      <Typography variant="body1" sx={{ fontWeight: 500, fontSize: "0.9rem" }}>
+        {row.original.nombre_usuario}
+      </Typography>
+    </Stack>
+  );
+}
+
+function UsuarioRolCell({ row }) {
+  return (
+    <Typography variant="body">
+      {row.original.rol || row.original.rol_nombre || "N/A"}
+    </Typography>
+  );
+}
+
+function UsuarioCreatedAtCell({ row }) {
+  return <Typography variant="body">{row.original.created_at || "N/A"}</Typography>;
+}
+
+function UsuarioAccionesCell({ row, table }) {
+  const { role, user, navigate, onDelete } = table.options.meta || {};
+  const esAdmin = role === "admin" || role === "administrador";
+  const puedeEditar =
+    esAdmin ||
+    (role === "editor" &&
+      user?.usuarioId &&
+      Number(user.usuarioId) === Number(row.original.id));
+
+  return (
+    <Stack direction="row" spacing={1} justifyContent="flex-end">
+      {puedeEditar && (
+        <IconButton
+          color="primary"
+          size="small"
+          data-testid={`button-usuario-editar-${row.original.id}`}
+          onClick={() => navigate(`/usuarios/${row.original.id}/editar`)}
+          sx={{ "&:hover": { backgroundColor: "rgba(102, 126, 234, 0.1)" } }}
+          title="Editar usuario"
+        >
+          <EditIcon />
+        </IconButton>
+      )}
+      {esAdmin && (
+        <IconButton
+          color="error"
+          size="small"
+          data-testid={`button-usuario-eliminar-${row.original.id}`}
+          onClick={() => onDelete(row.original.id, row.original.nombre_usuario)}
+          sx={{ "&:hover": { backgroundColor: "rgba(211, 47, 47, 0.1)" } }}
+          title="Eliminar usuario"
+        >
+          <DeleteIcon />
+        </IconButton>
+      )}
+      {!puedeEditar && !esAdmin && (
+        <Typography variant="body2" color="text.secondary">
+          Solo lectura
+        </Typography>
+      )}
+    </Stack>
+  );
+}
 
 export default function UsuariosTabList({ items, onDelete }) {
   const { role, user } = useAuth();
@@ -25,10 +102,10 @@ export default function UsuariosTabList({ items, onDelete }) {
   const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
   const [userToDelete, setUserToDelete] = useState(null);
 
-  const handleDeleteClick = (id, nombreUsuario) => {
+  const handleDeleteClick = useCallback((id, nombreUsuario) => {
     setUserToDelete({ id, nombreUsuario });
     setOpenDeleteDialog(true);
-  };
+  }, []);
 
   const handleDeleteConfirm = () => {
     if (userToDelete) {
@@ -43,34 +120,13 @@ export default function UsuariosTabList({ items, onDelete }) {
     setUserToDelete(null);
   };
 
-  // Definir las columnas de la tabla
   const columns = useMemo(
     () => [
       {
         accessorKey: "nombre_usuario",
         header: "Usuario",
         size: 200,
-        Cell: ({ row }) => (
-          <Stack direction="row" spacing={1.5} alignItems="center">
-            <Avatar
-              sx={{
-                bgcolor: "primary.main",
-                width: 32,
-                height: 32,
-                fontSize: "0.875rem",
-                color: "white",
-              }}
-            >
-              {row.original.nombre_usuario?.charAt(0)?.toUpperCase() || "U"}
-            </Avatar>
-            <Typography
-              variant="body1"
-              sx={{ fontWeight: 500, fontSize: "0.9rem" }}
-            >
-              {row.original.nombre_usuario}
-            </Typography>
-          </Stack>
-        ),
+        Cell: UsuarioNombreCell,
       },
       {
         accessorKey: "correo",
@@ -81,21 +137,13 @@ export default function UsuariosTabList({ items, onDelete }) {
         accessorKey: "rol",
         header: "Rol",
         size: 150,
-        Cell: ({ row }) => (
-          <Typography variant="body">
-            {row.original.rol || row.original.rol_nombre || "N/A"}
-          </Typography>
-        ),
+        Cell: UsuarioRolCell,
       },
       {
         accessorKey: "created_at",
         header: "Creación",
         size: 180,
-        Cell: ({ row }) => (
-          <Typography variant="body">
-            {row.original.created_at || "N/A"}
-          </Typography>
-        ),
+        Cell: UsuarioCreatedAtCell,
       },
       {
         id: "acciones",
@@ -104,152 +152,22 @@ export default function UsuariosTabList({ items, onDelete }) {
         enableColumnFilter: false,
         enableSorting: false,
         enableColumnActions: false,
-        Cell: ({ row }) => {
-          // Verificar si es administrador (puede ser "admin" o "administrador")
-          const esAdmin = role === "admin" || role === "administrador";
-
-          // Los administradores pueden editar cualquier usuario
-          // Los editores solo pueden editar su propio usuario
-          const puedeEditar =
-            esAdmin ||
-            (role === "editor" &&
-              user?.usuarioId &&
-              Number(user.usuarioId) === Number(row.original.id));
-
-          return (
-            <Stack direction="row" spacing={1} justifyContent="flex-end">
-              {puedeEditar && (
-                <IconButton
-                  color="primary"
-                  size="small"
-                  data-testid={`button-usuario-editar-${row.original.id}`}
-                  onClick={() =>
-                    navigate(`/usuarios/${row.original.id}/editar`)
-                  }
-                  sx={{
-                    "&:hover": {
-                      backgroundColor: "rgba(102, 126, 234, 0.1)",
-                    },
-                  }}
-                  title="Editar usuario"
-                >
-                  <EditIcon />
-                </IconButton>
-              )}
-              {esAdmin && (
-                <IconButton
-                  color="error"
-                  size="small"
-                  data-testid={`button-usuario-eliminar-${row.original.id}`}
-                  onClick={() =>
-                    handleDeleteClick(
-                      row.original.id,
-                      row.original.nombre_usuario
-                    )
-                  }
-                  sx={{
-                    "&:hover": {
-                      backgroundColor: "rgba(211, 47, 47, 0.1)",
-                    },
-                  }}
-                  title="Eliminar usuario"
-                >
-                  <DeleteIcon />
-                </IconButton>
-              )}
-              {!puedeEditar && !esAdmin && (
-                <Typography variant="body2" color="text.secondary">
-                  Solo lectura
-                </Typography>
-              )}
-            </Stack>
-          );
-        },
+        Cell: UsuarioAccionesCell,
       },
     ],
-    [role, user, navigate]
+    []
   );
 
   return (
     <CardContent className="!p-0 bg-white">
-      <MaterialReactTable
+      <StyledDataTable
         columns={columns}
         data={items}
-        enableColumnResizing={false}
-        enablePagination
-        enableBottomToolbar
-        enableTopToolbar={false}
-        enableDensityToggle={false}
-        enableFullScreenToggle={false}
-        enableGlobalFilter={false}
-        enableColumnFilters={false}
-        enableHiding={false}
-        layoutMode="grid"
-        initialState={{
-          pagination: {
-            pageSize: 10,
-            pageIndex: 0,
-          },
-          density: "comfortable",
-        }}
-        localization={MRT_Localization_ES}
-        muiTablePaperProps={{
-          sx: {
-            width: "100%",
-            maxWidth: "100%",
-            boxShadow: "none",
-            overflow: "hidden",
-            fontFamily: '"Poppins", "Arial", "sans-serif"',
-            backgroundColor: "#ffffff",
-          },
-        }}
-        muiTableProps={{
-          sx: {
-            width: "100%",
-            minWidth: "100%",
-            tableLayout: "auto",
-            fontFamily: '"Poppins", "Arial", "sans-serif"',
-          },
-        }}
-        muiTableContainerProps={{
-          sx: {
-            maxHeight: "600px",
-            width: "100%",
-            overflowX: "auto",
-            fontFamily: '"Poppins", "Arial", "sans-serif"',
-          },
-        }}
-        muiTableHeadCellProps={{
-          sx: {
-            backgroundColor: "#c8e9f7",
-            fontWeight: 600,
-            fontSize: "1rem",
-            fontFamily: '"Poppins", "Arial", "sans-serif"',
-          },
-        }}
-        muiTableHeadProps={{
-          sx: {
-            width: "100%",
-            fontFamily: '"Poppins", "Arial", "sans-serif"',
-          },
-        }}
-        muiTableBodyCellProps={{
-          sx: {
-            fontFamily: '"Poppins", "Arial", "sans-serif"',
-          },
-        }}
-        muiTableBodyProps={{
-          sx: {
-            fontFamily: '"Poppins", "Arial", "sans-serif"',
-          },
-        }}
+        meta={{ role, user, navigate, onDelete: handleDeleteClick }}
         displayColumnDefOptions={{
-          "mrt-row-actions": {
-            size: 120,
-          },
+          "mrt-row-actions": { size: 120 },
         }}
       />
-      {/* Modal de confirmación de eliminación */}
       <Dialog
         open={openDeleteDialog}
         onClose={handleDeleteCancel}

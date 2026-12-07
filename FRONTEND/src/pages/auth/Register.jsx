@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Formik, Form, Field, ErrorMessage } from "formik";
 import { api } from "../../lib/api.jsx";
 import { useNavigate, Link } from "react-router-dom";
@@ -26,7 +25,7 @@ const registerSchema = yup.object().shape({
   rut: yup
     .string()
     .matches(
-      /^([0-9]{1,2}(\.[0-9]{3})*-[0-9kK]|[0-9]+-[0-9kK])$/,
+      /^(\d{1,2}(\.\d{3})*-[\dkK]|\d+-[\dkK])$/,
       "El RUT debe tener formato válido (ej: 12.345.678-9 o 12345678-9)"
     )
     .optional(),

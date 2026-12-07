@@ -1,57 +1,52 @@
 const express = require("express");
 const { pool } = require("../db");
-const jwt = require("jsonwebtoken");
 const validate = require("../middleware/validate");
 const { examenMedicoSchema, updateExamenMedicoSchema } = require("../validations/examenes");
+const {
+  requireRole,
+  authorizeClinicalAccess,
+  recordAudit,
+  buildDynamicUpdate,
+  sendAuthError,
+  sendServerError,
+  createAdminDeleteHandler,
+} = require("../utils/authHelper");
+
 const router = express.Router();
-const JWT_SECRET = process.env.JWT_SECRET || "inseguro";
 
-function getUserFromAuthHeader(req) {
-  const auth = req.headers.authorization || "";
-  if (!auth.startsWith("Bearer ")) return null;
-  try {
-    const token = auth.substring(7);
-    return jwt.verify(token, JWT_SECRET);
-  } catch {
-    return null;
-  }
-}
+const EXAMEN_SELECT_BASE = `
+  SELECT
+    em.*,
+    tem.nombre AS tipo_examen_nombre,
+    p.rut AS paciente_rut,
+    p.primer_nombre AS paciente_primer_nombre,
+    p.apellido_paterno AS paciente_apellido_paterno,
+    p.apellido_materno AS paciente_apellido_materno,
+    COALESCE(COUNT(de.id), 0) AS documentos_count,
+    CASE WHEN COUNT(de.id) > 0 THEN true ELSE false END AS tiene_documentos
+  FROM examen_medico em
+  JOIN tipo_examen_medico tem ON tem.id = em.tipo_examen_medico_id
+  JOIN pacientes p ON p.id = em.paciente_id
+  LEFT JOIN documentos_examen de ON de.examen_medico_id = em.id
+`;
 
-function requireRole(req, allowedRoles) {
-  const authUser = getUserFromAuthHeader(req);
-  if (!authUser) {
-    return Promise.resolve({ error: "No autorizado", status: 401 });
-  }
-  
-  return pool.query(
-    `SELECT r.nombre 
-     FROM usuario_roles ur
-     JOIN roles r ON r.id = ur.rol_id
-     WHERE ur.usuario_id = $1`,
-    [authUser.usuarioId]
-  ).then(result => {
-    const userRoles = result.rows.map(r => r.nombre);
-    const hasRole = allowedRoles.some(role => userRoles.includes(role));
-    if (!hasRole) {
-      return { error: "No autorizado", status: 403 };
-    }
-    return { authUser, userRoles };
-  }).catch(err => {
-    return { error: "Error al verificar roles", status: 500 };
-  });
-}
+const EXAMEN_GROUP_BY =
+  "GROUP BY em.id, tem.nombre, p.rut, p.primer_nombre, p.apellido_paterno, p.apellido_materno";
+
+const EXAMEN_UPDATE_FIELDS = [
+  "tipo_examen_medico_id",
+  "paciente_id",
+  "diagnosis",
+  "tratamiento",
+  "observaciones",
+  "notas",
+];
 
 // Crear examen médico (solo médico y admin)
 router.post("/", validate(examenMedicoSchema), async (req, res) => {
   try {
     const authCheck = await requireRole(req, ["medico", "admin"]);
-    if (authCheck.error) {
-      return res.status(authCheck.status).json({
-        error: authCheck.error,
-        glosa: "No tiene permisos para realizar esta acción",
-      });
-    }
-    const { authUser } = authCheck;
+    if (authCheck.error) return sendAuthError(res, authCheck);
 
     const {
       tipo_examen_medico_id,
@@ -76,263 +71,98 @@ router.post("/", validate(examenMedicoSchema), async (req, res) => {
       ]
     );
 
-    await pool.query(
-      "INSERT INTO auditoria (usuario_id, accion) VALUES ($1, $2)",
-      [
-        authUser?.usuarioId || null,
-        `EXAMENES_CREAR: creó examen médico ID ${result.rows[0].id} para paciente ID ${paciente_id}`,
-      ]
+    await recordAudit(
+      authCheck.authUser?.usuarioId,
+      `EXAMENES_CREAR: creó examen médico ID ${result.rows[0].id} para paciente ID ${paciente_id}`
     );
 
-    res.status(201).json(result.rows[0]);
+    return res.status(201).json(result.rows[0]);
   } catch (err) {
-    console.error(err);
-    res.status(500).json({
-      error: "Error al crear examen médico",
-      glosa: err.message || err.toString(),
-    });
+    return sendServerError(res, err, "Error al crear examen médico");
   }
 });
 
 // Listar exámenes médicos (médico, admin y paciente)
 router.get("/", async (req, res) => {
   try {
-    const authUser = getUserFromAuthHeader(req);
-    if (!authUser) {
-      return res.status(401).json({
-        error: "No autorizado",
-        glosa: "Token inválido",
-      });
-    }
-
-    // Obtener roles del usuario
-    const userRolesResult = await pool.query(
-      `SELECT r.nombre 
-       FROM usuario_roles ur
-       JOIN roles r ON r.id = ur.rol_id
-       WHERE ur.usuario_id = $1`,
-      [authUser.usuarioId]
+    const access = await authorizeClinicalAccess(
+      req,
+      null,
+      "No tiene permisos para realizar esta acción"
     );
-    const userRoles = userRolesResult.rows.map(r => r.nombre);
+    if (access.error) return sendAuthError(res, access);
 
-    // Verificar que tenga un rol válido
-    const validRoles = ["medico", "admin", "paciente"];
-    if (!userRoles.some(role => validRoles.includes(role))) {
-      return res.status(403).json({
-        error: "No autorizado",
-        glosa: "No tiene permisos para realizar esta acción",
-      });
-    }
-
-    let query = `
-      SELECT 
-        em.*,
-        tem.nombre AS tipo_examen_nombre,
-        p.rut AS paciente_rut,
-        p.primer_nombre AS paciente_primer_nombre,
-        p.apellido_paterno AS paciente_apellido_paterno,
-        p.apellido_materno AS paciente_apellido_materno,
-        COALESCE(COUNT(de.id), 0) AS documentos_count,
-        CASE WHEN COUNT(de.id) > 0 THEN true ELSE false END AS tiene_documentos
-       FROM examen_medico em
-       JOIN tipo_examen_medico tem ON tem.id = em.tipo_examen_medico_id
-       JOIN pacientes p ON p.id = em.paciente_id
-       LEFT JOIN documentos_examen de ON de.examen_medico_id = em.id
-    `;
     const queryParams = [];
-    let paramIndex = 1;
-
-    // Si es paciente, filtrar solo sus exámenes
-    if (userRoles.includes("paciente") && !userRoles.includes("medico") && !userRoles.includes("admin")) {
-      // Obtener el paciente_id del usuario
-      const pacienteResult = await pool.query(
-        "SELECT id FROM pacientes WHERE usuario_id = $1",
-        [authUser.usuarioId]
-      );
-
-      if (pacienteResult.rows.length === 0) {
-        return res.status(404).json({
-          error: "Paciente no encontrado",
-          glosa: "No se encontró información de paciente asociada a su cuenta",
-        });
-      }
-
-      const pacienteId = pacienteResult.rows[0].id;
-      query += ` WHERE em.paciente_id = $${paramIndex}`;
-      queryParams.push(pacienteId);
-      paramIndex++;
+    let whereClause = "";
+    if (access.isPaciente) {
+      whereClause = "WHERE em.paciente_id = $1";
+      queryParams.push(access.ownPacienteId);
     }
 
-    query += ` GROUP BY em.id, tem.nombre, p.rut, p.primer_nombre, p.apellido_paterno, p.apellido_materno ORDER BY em.created_at DESC`;
-
-    const result = await pool.query(query, queryParams);
-
-    res.json(result.rows);
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({
-      error: "Error al listar exámenes médicos",
-      glosa: err.message || err.toString(),
-    });
-  }
-});
-
-// Obtener examen médico por ID (médico, admin y paciente)
-router.get("/:id", async (req, res) => {
-  try {
-    const authUser = getUserFromAuthHeader(req);
-    if (!authUser) {
-      return res.status(401).json({
-        error: "No autorizado",
-        glosa: "Token inválido",
-      });
-    }
-
-    // Obtener roles del usuario
-    const userRolesResult = await pool.query(
-      `SELECT r.nombre 
-       FROM usuario_roles ur
-       JOIN roles r ON r.id = ur.rol_id
-       WHERE ur.usuario_id = $1`,
-      [authUser.usuarioId]
+    const result = await pool.query(
+      `${EXAMEN_SELECT_BASE} ${whereClause} ${EXAMEN_GROUP_BY} ORDER BY em.created_at DESC`,
+      queryParams
     );
-    const userRoles = userRolesResult.rows.map(r => r.nombre);
 
-    // Verificar que tenga un rol válido
-    const validRoles = ["medico", "admin", "paciente"];
-    if (!userRoles.some(role => validRoles.includes(role))) {
-      return res.status(403).json({
-        error: "No autorizado",
-        glosa: "No tiene permisos para realizar esta acción",
-      });
-    }
-
-    let query = `
-      SELECT 
-        em.*,
-        tem.nombre AS tipo_examen_nombre,
-        p.rut AS paciente_rut,
-        p.primer_nombre AS paciente_primer_nombre,
-        p.apellido_paterno AS paciente_apellido_paterno,
-        p.apellido_materno AS paciente_apellido_materno,
-        COALESCE(COUNT(de.id), 0) AS documentos_count,
-        CASE WHEN COUNT(de.id) > 0 THEN true ELSE false END AS tiene_documentos
-       FROM examen_medico em
-       JOIN tipo_examen_medico tem ON tem.id = em.tipo_examen_medico_id
-       JOIN pacientes p ON p.id = em.paciente_id
-       LEFT JOIN documentos_examen de ON de.examen_medico_id = em.id
-       WHERE em.id = $1
-       GROUP BY em.id, tem.nombre, p.rut, p.primer_nombre, p.apellido_paterno, p.apellido_materno
-    `;
-    const queryParams = [req.params.id];
-
-    // Si es paciente, verificar que el examen pertenezca a su paciente_id
-    if (userRoles.includes("paciente") && !userRoles.includes("medico") && !userRoles.includes("admin")) {
-      // Obtener el paciente_id del usuario
-      const pacienteResult = await pool.query(
-        "SELECT id FROM pacientes WHERE usuario_id = $1",
-        [authUser.usuarioId]
-      );
-
-      if (pacienteResult.rows.length === 0) {
-        return res.status(404).json({
-          error: "Paciente no encontrado",
-          glosa: "No se encontró información de paciente asociada a su cuenta",
-        });
-      }
-
-      const pacienteId = pacienteResult.rows[0].id;
-      query += ` AND em.paciente_id = $2`;
-      queryParams.push(pacienteId);
-    }
-
-    const result = await pool.query(query, queryParams);
-
-    if (result.rows.length === 0)
-      return res.status(404).json({ 
-        error: "No encontrado",
-        glosa: "El examen no existe o no tiene permisos para verlo"
-      });
-
-    res.json(result.rows[0]);
+    return res.json(result.rows);
   } catch (err) {
-    console.error(err);
-    res.status(500).json({
-      error: "Error al obtener examen médico",
-      glosa: err.message || err.toString(),
-    });
+    return sendServerError(res, err, "Error al listar exámenes médicos");
   }
 });
 
 // Obtener exámenes médicos por paciente (médico, admin y paciente)
 router.get("/paciente/:paciente_id", async (req, res) => {
   try {
-    const authUser = getUserFromAuthHeader(req);
-    
-    // Si es paciente, verificar que el paciente_id coincida con su usuario
-    if (authUser) {
-      const userRolesResult = await pool.query(
-        `SELECT r.nombre 
-         FROM usuario_roles ur
-         JOIN roles r ON r.id = ur.rol_id
-         WHERE ur.usuario_id = $1`,
-        [authUser.usuarioId]
-      );
-      const userRoles = userRolesResult.rows.map(r => r.nombre);
-      
-      if (userRoles.includes("paciente")) {
-        // Verificar que el paciente_id corresponda al usuario
-        const pacienteResult = await pool.query(
-          "SELECT id FROM pacientes WHERE usuario_id = $1",
-          [authUser.usuarioId]
-        );
-        if (pacienteResult.rows.length === 0 || 
-            pacienteResult.rows[0].id.toString() !== req.params.paciente_id) {
-          return res.status(403).json({
-            error: "No autorizado",
-            glosa: "Solo puede ver sus propios exámenes",
-          });
-        }
-      } else if (!userRoles.includes("medico") && !userRoles.includes("admin")) {
-        return res.status(403).json({
-          error: "No autorizado",
-          glosa: "No tiene permisos para realizar esta acción",
-        });
-      }
-    } else {
-      return res.status(401).json({
-        error: "No autorizado",
-        glosa: "Token inválido",
-      });
-    }
+    const access = await authorizeClinicalAccess(
+      req,
+      req.params.paciente_id,
+      "Solo puede ver sus propios exámenes"
+    );
+    if (access.error) return sendAuthError(res, access);
 
     const result = await pool.query(
-      `SELECT 
-        em.*,
-        tem.nombre AS tipo_examen_nombre,
-        p.rut AS paciente_rut,
-        p.primer_nombre AS paciente_primer_nombre,
-        p.apellido_paterno AS paciente_apellido_paterno,
-        p.apellido_materno AS paciente_apellido_materno,
-        COALESCE(COUNT(de.id), 0) AS documentos_count,
-        CASE WHEN COUNT(de.id) > 0 THEN true ELSE false END AS tiene_documentos
-       FROM examen_medico em
-       JOIN tipo_examen_medico tem ON tem.id = em.tipo_examen_medico_id
-       JOIN pacientes p ON p.id = em.paciente_id
-       LEFT JOIN documentos_examen de ON de.examen_medico_id = em.id
-       WHERE em.paciente_id = $1
-       GROUP BY em.id, tem.nombre, p.rut, p.primer_nombre, p.apellido_paterno, p.apellido_materno
-       ORDER BY em.created_at DESC`,
+      `${EXAMEN_SELECT_BASE} WHERE em.paciente_id = $1 ${EXAMEN_GROUP_BY} ORDER BY em.created_at DESC`,
       [req.params.paciente_id]
     );
 
-    res.json(result.rows);
+    return res.json(result.rows);
   } catch (err) {
-    console.error(err);
-    res.status(500).json({
-      error: "Error al obtener exámenes médicos",
-      glosa: err.message || err.toString(),
-    });
+    return sendServerError(res, err, "Error al obtener exámenes médicos");
+  }
+});
+
+// Obtener examen médico por ID (médico, admin y paciente)
+router.get("/:id", async (req, res) => {
+  try {
+    const access = await authorizeClinicalAccess(
+      req,
+      null,
+      "Solo puede ver sus propios exámenes"
+    );
+    if (access.error) return sendAuthError(res, access);
+
+    const queryParams = [req.params.id];
+    let whereClause = "WHERE em.id = $1";
+    if (access.isPaciente) {
+      whereClause += " AND em.paciente_id = $2";
+      queryParams.push(access.ownPacienteId);
+    }
+
+    const result = await pool.query(
+      `${EXAMEN_SELECT_BASE} ${whereClause} ${EXAMEN_GROUP_BY}`,
+      queryParams
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({
+        error: "No encontrado",
+        glosa: "El examen no existe o no tiene permisos para verlo",
+      });
+    }
+
+    return res.json(result.rows[0]);
+  } catch (err) {
+    return sendServerError(res, err, "Error al obtener examen médico");
   }
 });
 
@@ -340,33 +170,12 @@ router.get("/paciente/:paciente_id", async (req, res) => {
 router.put("/:id", validate(updateExamenMedicoSchema), async (req, res) => {
   try {
     const authCheck = await requireRole(req, ["medico", "admin"]);
-    if (authCheck.error) {
-      return res.status(authCheck.status).json({
-        error: authCheck.error,
-        glosa: "No tiene permisos para realizar esta acción",
-      });
-    }
-    const { authUser } = authCheck;
+    if (authCheck.error) return sendAuthError(res, authCheck);
 
-    const updateFields = [];
-    const updateValues = [];
-    let paramIndex = 1;
-
-    const allowedFields = [
-      "tipo_examen_medico_id",
-      "paciente_id",
-      "diagnosis",
-      "tratamiento",
-      "observaciones",
-      "notas",
-    ];
-
-    for (const field of allowedFields) {
-      if (req.body[field] !== undefined) {
-        updateFields.push(`${field}=$${paramIndex++}`);
-        updateValues.push(req.body[field]);
-      }
-    }
+    const { updateFields, updateValues, nextParamIndex } = buildDynamicUpdate(
+      req.body,
+      EXAMEN_UPDATE_FIELDS
+    );
 
     if (updateFields.length === 0) {
       return res.status(400).json({
@@ -377,68 +186,34 @@ router.put("/:id", validate(updateExamenMedicoSchema), async (req, res) => {
 
     updateValues.push(req.params.id);
     const result = await pool.query(
-      `UPDATE examen_medico SET ${updateFields.join(", ")} WHERE id=$${paramIndex} RETURNING *`,
+      `UPDATE examen_medico SET ${updateFields.join(", ")} WHERE id=$${nextParamIndex} RETURNING *`,
       updateValues
     );
 
-    if (result.rows.length === 0)
+    if (result.rows.length === 0) {
       return res.status(404).json({ error: "No encontrado" });
+    }
 
-    await pool.query(
-      "INSERT INTO auditoria (usuario_id, accion) VALUES ($1, $2)",
-      [
-        authUser?.usuarioId || null,
-        `EXAMENES_ACTUALIZAR: actualizó examen médico ID ${req.params.id}`,
-      ]
+    await recordAudit(
+      authCheck.authUser?.usuarioId,
+      `EXAMENES_ACTUALIZAR: actualizó examen médico ID ${req.params.id}`
     );
 
-    res.json(result.rows[0]);
+    return res.json(result.rows[0]);
   } catch (err) {
-    console.error(err);
-    res.status(500).json({
-      error: "Error al actualizar examen médico",
-      glosa: err.message || err.toString(),
-    });
+    return sendServerError(res, err, "Error al actualizar examen médico");
   }
 });
 
 // Eliminar examen médico (solo admin)
-router.delete("/:id", async (req, res) => {
-  try {
-    const authCheck = await requireRole(req, ["admin"]);
-    if (authCheck.error) {
-      return res.status(authCheck.status).json({
-        error: authCheck.error,
-        glosa: "No tiene permisos para realizar esta acción",
-      });
-    }
-    const { authUser } = authCheck;
-
-    const result = await pool.query(
-      "DELETE FROM examen_medico WHERE id=$1 RETURNING *",
-      [req.params.id]
-    );
-
-    if (result.rows.length === 0)
-      return res.status(404).json({ error: "No encontrado" });
-
-    await pool.query(
-      "INSERT INTO auditoria (usuario_id, accion) VALUES ($1, $2)",
-      [
-        authUser?.usuarioId || null,
-        `EXAMENES_ELIMINAR: eliminó examen médico ID ${req.params.id}`,
-      ]
-    );
-
-    res.json({ deleted: true });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({
-      error: "Error al eliminar examen médico",
-      glosa: err.message || err.toString(),
-    });
-  }
-});
+router.delete(
+  "/:id",
+  createAdminDeleteHandler({
+    table: "examen_medico",
+    auditPrefix: "EXAMENES_ELIMINAR",
+    entityLabel: "examen médico",
+    errorTitle: "Error al eliminar examen médico",
+  })
+);
 
 module.exports = router;
-

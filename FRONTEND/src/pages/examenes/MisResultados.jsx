@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "../../lib/api";
+import { downloadDocumentById } from "../../lib/downloadDoc";
 import {
   Card,
   Box,
@@ -42,7 +43,7 @@ export default function MisResultados() {
           try {
             const docsRes = await api.get(`/documentos/examen/${examen.id}`);
             documentosData[examen.id] = docsRes.data || [];
-          } catch (error) {
+          } catch {
             documentosData[examen.id] = [];
           }
         }
@@ -56,22 +57,7 @@ export default function MisResultados() {
     }
   };
 
-  const handleDownloadDocument = async (documentoId) => {
-    try {
-      const response = await api.get(`/documentos/${documentoId}`, {
-        responseType: "blob",
-      });
-      const url = window.URL.createObjectURL(new Blob([response.data]));
-      const link = document.createElement("a");
-      link.href = url;
-      link.setAttribute("download", `documento-${documentoId}.pdf`);
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-    } catch (error) {
-      toast.error("Error al descargar documento");
-    }
-  };
+  const handleDownloadDocument = (documentoId) => downloadDocumentById(documentoId);
 
   if (loading) {
     return (

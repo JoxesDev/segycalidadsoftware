@@ -7,7 +7,6 @@ import {
   Box,
   CircularProgress,
   Paper,
-  Divider,
   Grid,
   TextField,
   InputAdornment,
@@ -148,133 +147,66 @@ export default function Home() {
 
         {/* Métricas principales */}
         <div className="grid grid-cols-4 gap-4">
-          <Grid item xs={12} sm={6} md={3} className="w-full">
-            <Card
-              sx={{
-                background: "linear-gradient(135deg, #3293BA 0%, #2A9D9E 100%)",
-                color: "white",
-                boxShadow: "0 10px 30px rgba(27, 117, 118, 0.3)",
-                transition: "transform 0.3s ease",
-                "&:hover": {
-                  transform: "translateY(-5px)",
-                },
-              }}
-            >
-              <CardContent>
-                <Stack
-                  direction="row"
-                  justifyContent="space-between"
-                  alignItems="center"
-                >
-                  <Box>
-                    <Typography variant="h4" sx={{ fontWeight: 700, mb: 0.5 }}>
-                      {metricasMedico.examenesTotales}
-                    </Typography>
-                    <Typography variant="body2" sx={{ opacity: 0.9 }}>
-                      Exámenes Cargados
-                    </Typography>
-                  </Box>
-                  <AssignmentIcon sx={{ fontSize: 48, opacity: 0.8 }} />
-                </Stack>
-              </CardContent>
-            </Card>
-          </Grid>
-
-          <Grid item xs={12} sm={6} md={3}>
-            <Card
-              sx={{
-                background: "linear-gradient(135deg, #C5652C 0%, #6BCF9A 100%)",
-                color: "white",
-                boxShadow: "0 10px 30px rgba(75, 188, 127, 0.3)",
-                transition: "transform 0.3s ease",
-                "&:hover": {
-                  transform: "translateY(-5px)",
-                },
-              }}
-            >
-              <CardContent>
-                <Stack
-                  direction="row"
-                  justifyContent="space-between"
-                  alignItems="center"
-                >
-                  <Box>
-                    <Typography variant="h4" sx={{ fontWeight: 700, mb: 0.5 }}>
-                      {metricasMedico.examenesEsteMes}
-                    </Typography>
-                    <Typography variant="body2" sx={{ opacity: 0.9 }}>
-                      Exámenes de Este Mes
-                    </Typography>
-                  </Box>
-                  <CalendarTodayIcon sx={{ fontSize: 48, opacity: 0.8 }} />
-                </Stack>
-              </CardContent>
-            </Card>
-          </Grid>
-
-          <Grid item xs={12} sm={6} md={3}>
-            <Card
-              sx={{
-                background: "linear-gradient(135deg, #FF9800 0%, #FFB74D 100%)",
-                color: "white",
-                boxShadow: "0 10px 30px rgba(255, 152, 0, 0.3)",
-                transition: "transform 0.3s ease",
-                "&:hover": {
-                  transform: "translateY(-5px)",
-                },
-              }}
-            >
-              <CardContent>
-                <Stack
-                  direction="row"
-                  justifyContent="space-between"
-                  alignItems="center"
-                >
-                  <Box>
-                    <Typography variant="h4" sx={{ fontWeight: 700, mb: 0.5 }}>
-                      {metricasMedico.pacientesAtendidos}
-                    </Typography>
-                    <Typography variant="body2" sx={{ opacity: 0.9 }}>
-                      Pacientes Atendidos
-                    </Typography>
-                  </Box>
-                  <PeopleIcon sx={{ fontSize: 48, opacity: 0.8 }} />
-                </Stack>
-              </CardContent>
-            </Card>
-          </Grid>
-
-          <Grid item xs={12} sm={6} md={3}>
-            <Card
-              sx={{
-                background: "linear-gradient(135deg, #9C27B0 0%, #BA68C8 100%)",
-                color: "white",
-                boxShadow: "0 10px 30px rgba(156, 39, 176, 0.3)",
-                transition: "transform 0.3s ease",
-                "&:hover": {
-                  transform: "translateY(-5px)",
-                },
-              }}
-            >
-              <CardContent>
-                <Stack
-                  direction="row"
-                  justifyContent="space-between"
-                  alignItems="center"
-                >
-                  <Box>
-                    <Typography variant="h4" sx={{ fontWeight: 700, mb: 0.5 }}>
-                      {metricasMedico.pacientesTotales}
-                    </Typography>
-                    <Typography variant="body2" sx={{ opacity: 0.9 }}>
-                      Pacientes Totales
-                    </Typography>
-                  </Box>
-                  <PersonIcon sx={{ fontSize: 48, opacity: 0.8 }} />
-                </Stack>
-              </CardContent>
-            </Card>
-          </Grid>
+          {[
+            {
+              key: "totales",
+              value: metricasMedico.examenesTotales,
+              label: "Exámenes Cargados",
+              gradient: "linear-gradient(135deg, #3293BA 0%, #2A9D9E 100%)",
+              shadow: "0 10px 30px rgba(27, 117, 118, 0.3)",
+              icon: <AssignmentIcon sx={{ fontSize: 48, opacity: 0.8 }} />,
+            },
+            {
+              key: "mes",
+              value: metricasMedico.examenesEsteMes,
+              label: "Exámenes de Este Mes",
+              gradient: "linear-gradient(135deg, #C5652C 0%, #6BCF9A 100%)",
+              shadow: "0 10px 30px rgba(75, 188, 127, 0.3)",
+              icon: <CalendarTodayIcon sx={{ fontSize: 48, opacity: 0.8 }} />,
+            },
+            {
+              key: "atendidos",
+              value: metricasMedico.pacientesAtendidos,
+              label: "Pacientes Atendidos",
+              gradient: "linear-gradient(135deg, #FF9800 0%, #FFB74D 100%)",
+              shadow: "0 10px 30px rgba(255, 152, 0, 0.3)",
+              icon: <PeopleIcon sx={{ fontSize: 48, opacity: 0.8 }} />,
+            },
+            {
+              key: "pacientes",
+              value: metricasMedico.pacientesTotales,
+              label: "Pacientes Totales",
+              gradient: "linear-gradient(135deg, #9C27B0 0%, #BA68C8 100%)",
+              shadow: "0 10px 30px rgba(156, 39, 176, 0.3)",
+              icon: <PersonIcon sx={{ fontSize: 48, opacity: 0.8 }} />,
+            },
+          ].map((item) => (
+            <Grid item xs={12} sm={6} md={3} key={item.key} className="w-full">
+              <Card
+                sx={{
+                  background: item.gradient,
+                  color: "white",
+                  boxShadow: item.shadow,
+                  transition: "transform 0.3s ease",
+                  "&:hover": { transform: "translateY(-5px)" },
+                }}
+              >
+                <CardContent>
+                  <Stack direction="row" justifyContent="space-between" alignItems="center">
+                    <Box>
+                      <Typography variant="h4" sx={{ fontWeight: 700, mb: 0.5 }}>
+                        {item.value}
+                      </Typography>
+                      <Typography variant="body2" sx={{ opacity: 0.9 }}>
+                        {item.label}
+                      </Typography>
+                    </Box>
+                    {item.icon}
+                  </Stack>
+                </CardContent>
+              </Card>
+            </Grid>
+          ))}
         </div>
 
         {/* Últimos registros con tabs (8 columnas) y Accesos rápidos (4 columnas) */}

@@ -8,7 +8,6 @@ import {
   CircularProgress,
   Button,
   Divider,
-  Chip,
   Dialog,
   DialogTitle,
   DialogContent,
@@ -22,6 +21,7 @@ import UploadIcon from "@mui/icons-material/Upload";
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
 import { api } from "../../lib/api";
+import { downloadDocumentById, uploadExamenDocuments } from "../../lib/downloadDoc";
 import { toast } from "sonner";
 import { useAuth } from "../../hooks/useAuth";
 import { useDropzone } from "react-dropzone";
@@ -59,40 +59,14 @@ export default function ExamenDetalle() {
     }
   };
 
-  const handleDownloadDocument = async (documentoId) => {
-    try {
-      const response = await api.get(`/documentos/${documentoId}`, {
-        responseType: "blob",
-      });
-      const url = window.URL.createObjectURL(new Blob([response.data]));
-      const link = document.createElement("a");
-      link.href = url;
-      link.setAttribute("download", `documento-${documentoId}.pdf`);
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-    } catch {
-      toast.error("Error al descargar documento");
-    }
-  };
+  const handleDownloadDocument = (documentoId) => downloadDocumentById(documentoId);
 
   const onDrop = async (acceptedFiles) => {
     if (!examen) return;
 
-    const formData = new FormData();
-    acceptedFiles.forEach((file) => {
-      formData.append("documentos", file);
-    });
-    formData.append("examen_medico_id", examen.id);
-    formData.append("paciente_id", examen.paciente_id);
-
     setUploading(true);
     try {
-      await api.post("/documentos", formData, {
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
-      });
+      await uploadExamenDocuments(acceptedFiles, examen.id, examen.paciente_id);
       toast.success("Documentos subidos exitosamente");
       setOpenUpload(false);
       loadExamen();
@@ -371,7 +345,7 @@ export default function ExamenDetalle() {
               color="text.secondary"
               sx={{ mt: 1, display: "block" }}
             >
-              Solo se permiten archivos PDF (máximo 10MB por archivo)
+              Solo se permiten archivos PDF (máximo 5MB por archivo)
             </Typography>
           </Box>
         </DialogContent>

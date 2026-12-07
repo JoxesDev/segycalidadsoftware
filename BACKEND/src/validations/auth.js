@@ -1,5 +1,7 @@
 const yup = require("yup");
 
+const RUT_PATTERN = /^(\d{1,2}(\.\d{3})*-[\dkK]|\d+-[\dkK])$/;
+
 const loginSchema = yup.object().shape({
   nombre_usuario: yup
     .string()
@@ -29,11 +31,15 @@ const registerSchema = yup.object().shape({
     .max(255, "El correo no puede exceder 255 caracteres"),
   rut: yup
     .string()
-    .matches(/^([0-9]{1,2}(\.[0-9]{3})*-[0-9kK]|[0-9]+-[0-9kK])$/, "El RUT debe tener formato válido (ej: 12.345.678-9 o 12345678-9)")
+    .matches(
+      RUT_PATTERN,
+      "El RUT debe tener formato válido (ej: 12.345.678-9 o 12345678-9)"
+    )
     .optional(),
 });
 
 module.exports = {
+  RUT_PATTERN,
   loginSchema,
   registerSchema,
 };

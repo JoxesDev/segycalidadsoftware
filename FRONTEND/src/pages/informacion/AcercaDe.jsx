@@ -9,38 +9,19 @@ import {
   Chip,
 } from "@mui/material";
 import InfoIcon from "@mui/icons-material/Info";
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import LocalHospitalIcon from "@mui/icons-material/LocalHospital";
 import SecurityIcon from "@mui/icons-material/Security";
 import SpeedIcon from "@mui/icons-material/Speed";
-import { Button } from "@mui/material";
-import { useNavigate } from "react-router-dom";
+import InfoPageHeader from "../../components/InfoPageHeader";
 
 export default function AcercaDe() {
-  const navigate = useNavigate();
-
   return (
     <Stack spacing={3}>
-      <Box>
-        <Button
-          startIcon={<ArrowBackIcon />}
-          onClick={() => navigate(-1)}
-          sx={{ mb: 2 }}
-        >
-          Volver
-        </Button>
-        <Stack direction="row" spacing={2} alignItems="center">
-          <InfoIcon sx={{ fontSize: 40, color: "primary.main" }} />
-          <Box>
-            <Typography variant="h4" color="primary">
-              Acerca de cuidarteplus
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              Sistema de Gestión de Exámenes Médicos
-            </Typography>
-          </Box>
-        </Stack>
-      </Box>
+      <InfoPageHeader
+        icon={<InfoIcon sx={{ fontSize: 40, color: "primary.main" }} />}
+        title="Acerca de cuidarteplus"
+        subtitle="Sistema de Gestión de Exámenes Médicos"
+      />
 
       <Card>
         <CardContent sx={{ p: 4 }}>

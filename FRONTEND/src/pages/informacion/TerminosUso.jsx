@@ -7,35 +7,16 @@ import {
   Divider,
 } from "@mui/material";
 import DescriptionIcon from "@mui/icons-material/Description";
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
-import { Button } from "@mui/material";
-import { useNavigate } from "react-router-dom";
+import InfoPageHeader from "../../components/InfoPageHeader";
 
 export default function TerminosUso() {
-  const navigate = useNavigate();
-
   return (
     <Stack spacing={3}>
-      <Box>
-        <Button
-          startIcon={<ArrowBackIcon />}
-          onClick={() => navigate(-1)}
-          sx={{ mb: 2 }}
-        >
-          Volver
-        </Button>
-        <Stack direction="row" spacing={2} alignItems="center">
-          <DescriptionIcon sx={{ fontSize: 40, color: "primary.main" }} />
-          <Box>
-            <Typography variant="h4" color="primary">
-              Términos de Uso
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              Última actualización: {new Date().toLocaleDateString("es-CL")}
-            </Typography>
-          </Box>
-        </Stack>
-      </Box>
+      <InfoPageHeader
+        icon={<DescriptionIcon sx={{ fontSize: 40, color: "primary.main" }} />}
+        title="Términos de Uso"
+        subtitle={`Última actualización: ${new Date().toLocaleDateString("es-CL")}`}
+      />
 
       <Card>
         <CardContent sx={{ p: 4 }}>

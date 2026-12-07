@@ -40,6 +40,17 @@ const createUserSchema = yup.object().shape({
     .positive("El rol debe ser válido"),
 });
 
+const ROLE_LABELS = {
+  admin: "Administrador",
+  administrador: "Administrador",
+  medico: "Médico",
+  paciente: "Paciente",
+};
+
+function formatRoleLabel(nombre) {
+  return ROLE_LABELS[nombre] || nombre;
+}
+
 export default function UsuariosTabCreate({ onSuccess, onLoad }) {
   const [roles, setRoles] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -65,7 +76,7 @@ export default function UsuariosTabCreate({ onSuccess, onLoad }) {
         formik.resetForm();
         onLoad();
         onSuccess();
-      } catch (error) {
+      } catch {
         // El error ya se maneja en el interceptor
       } finally {
         setLoading(false);
@@ -183,13 +194,7 @@ export default function UsuariosTabCreate({ onSuccess, onLoad }) {
               >
                 {roles.map((rol) => (
                   <MenuItem key={rol.id} value={rol.id}>
-                    {rol.nombre === "admin" || rol.nombre === "administrador"
-                      ? "Administrador"
-                      : rol.nombre === "medico"
-                      ? "Médico"
-                      : rol.nombre === "paciente"
-                      ? "Paciente"
-                      : rol.nombre}
+                    {formatRoleLabel(rol.nombre)}
                   </MenuItem>
                 ))}
               </Select>

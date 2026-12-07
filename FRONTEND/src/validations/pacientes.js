@@ -1,15 +1,19 @@
 import * as yup from "yup";
 
+const RUT_FORMAT_REGEX = /^(\d{1,2}(\.\d{3})*-[\dkK]|\d+-[\dkK])$/;
+
+const optMax = (max, label) =>
+  yup.string().max(max, `${label} no puede exceder ${max} caracteres`).optional();
+
 export const pacienteSchema = yup.object().shape({
   rut: yup
     .string()
     .required("El RUT es requerido")
-    .test("rut-format", "El RUT debe tener formato válido (ej: 12.345.678-9 o 12345678-9)", function(value) {
-      if (!value) return true; // Si está vacío, el required ya lo maneja
-      // Validar formato con o sin puntos
-      const rutRegex = /^([0-9]{1,2}(\.[0-9]{3})*-[0-9kK]|[0-9]+-[0-9kK])$/;
-      return rutRegex.test(value);
-    }),
+    .test(
+      "rut-format",
+      "El RUT debe tener formato válido (ej: 12.345.678-9 o 12345678-9)",
+      (value) => !value || RUT_FORMAT_REGEX.test(value)
+    ),
   primer_nombre: yup
     .string()
     .required("El primer nombre es requerido")
@@ -20,10 +24,7 @@ export const pacienteSchema = yup.object().shape({
     .required("El apellido paterno es requerido")
     .min(2, "El apellido paterno debe tener al menos 2 caracteres")
     .max(50, "El apellido paterno no puede exceder 50 caracteres"),
-  apellido_materno: yup
-    .string()
-    .max(50, "El apellido materno no puede exceder 50 caracteres")
-    .optional(),
+  apellido_materno: optMax(50, "El apellido materno"),
   fecha_nacimiento: yup
     .date()
     .required("La fecha de nacimiento es requerida")
@@ -32,65 +33,35 @@ export const pacienteSchema = yup.object().shape({
     .string()
     .required("El sexo es requerido")
     .oneOf(["M", "F", "O"], "El sexo debe ser M, F u O"),
-  nacionalidad: yup
-    .string()
-    .max(50, "La nacionalidad no puede exceder 50 caracteres")
-    .optional(),
+  nacionalidad: optMax(50, "La nacionalidad"),
   estado_civil: yup
     .string()
-    .oneOf(["soltero", "casado", "divorciado", "viudo", "union_libre"], "Estado civil inválido")
+    .oneOf(
+      ["soltero", "casado", "divorciado", "viudo", "union_libre"],
+      "Estado civil inválido"
+    )
     .optional(),
   email: yup
     .string()
     .required("El email es requerido")
     .email("El email debe tener un formato válido")
     .max(255, "El email no puede exceder 255 caracteres"),
-  telefono: yup
-    .string()
-    .max(20, "El teléfono no puede exceder 20 caracteres")
-    .optional(),
-  direccion: yup
-    .string()
-    .max(255, "La dirección no puede exceder 255 caracteres")
-    .optional(),
-  contacto_emergencia_nombre: yup
-    .string()
-    .max(100, "El nombre del contacto de emergencia no puede exceder 100 caracteres")
-    .optional(),
-  contacto_emergencia_telefono: yup
-    .string()
-    .max(20, "El teléfono del contacto de emergencia no puede exceder 20 caracteres")
-    .optional(),
-  contacto_emergencia_relacion: yup
-    .string()
-    .max(50, "La relación del contacto de emergencia no puede exceder 50 caracteres")
-    .optional(),
-  tipo_prevision: yup
-    .string()
-    .max(50, "El tipo de previsión no puede exceder 50 caracteres")
-    .optional(),
-  tiene_convenio: yup
-    .boolean()
-    .optional(),
+  telefono: optMax(20, "El teléfono"),
+  direccion: optMax(255, "La dirección"),
+  contacto_emergencia_nombre: optMax(100, "El nombre del contacto de emergencia"),
+  contacto_emergencia_telefono: optMax(20, "El teléfono del contacto de emergencia"),
+  contacto_emergencia_relacion: optMax(50, "La relación del contacto de emergencia"),
+  tipo_prevision: optMax(50, "El tipo de previsión"),
+  tiene_convenio: yup.boolean().optional(),
   grupo_sanguineo: yup
     .string()
-    .oneOf(["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"], "Grupo sanguíneo inválido")
+    .oneOf(
+      ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"],
+      "Grupo sanguíneo inválido"
+    )
     .optional(),
-  alergias: yup
-    .string()
-    .max(500, "Las alergias no pueden exceder 500 caracteres")
-    .optional(),
-  enfermedades_cronicas: yup
-    .string()
-    .max(500, "Las enfermedades crónicas no pueden exceder 500 caracteres")
-    .optional(),
-  discapacidades: yup
-    .string()
-    .max(500, "Las discapacidades no pueden exceder 500 caracteres")
-    .optional(),
-  observaciones_medicas_generales: yup
-    .string()
-    .max(1000, "Las observaciones médicas no pueden exceder 1000 caracteres")
-    .optional(),
+  alergias: optMax(500, "Las alergias"),
+  enfermedades_cronicas: optMax(500, "Las enfermedades crónicas"),
+  discapacidades: optMax(500, "Las discapacidades"),
+  observaciones_medicas_generales: optMax(1000, "Las observaciones médicas"),
 });
-
