@@ -15,14 +15,18 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
 import EmailIcon from "@mui/icons-material/Email";
 import PhoneIcon from "@mui/icons-material/Phone";
+import VisibilityIcon from "@mui/icons-material/Visibility";
 import { useNavigate } from "react-router-dom";
 import StyledDataTable from "../../components/StyledDataTable";
 
+function formatFullName(paciente) {
+  return `${paciente.primer_nombre || ""} ${
+    paciente.apellido_paterno || ""
+  } ${paciente.apellido_materno || ""}`.trim();
+}
+
 function PacienteNombreCell({ row }) {
   const initial = row.original.primer_nombre?.charAt(0)?.toUpperCase() || "P";
-  const fullName = `${row.original.primer_nombre || ""} ${
-    row.original.apellido_paterno || ""
-  } ${row.original.apellido_materno || ""}`.trim();
 
   return (
     <Stack direction="row" spacing={1.5} alignItems="center">
@@ -38,7 +42,7 @@ function PacienteNombreCell({ row }) {
         {initial}
       </Avatar>
       <Typography variant="body1" sx={{ fontWeight: 500, fontSize: "0.9rem" }}>
-        {fullName}
+        {formatFullName(row.original)}
       </Typography>
     </Stack>
   );
@@ -68,32 +72,52 @@ function PacienteFechaNacCell({ row }) {
 }
 
 function PacienteAccionesCell({ row, table }) {
-  const { navigate, onDelete } = table.options.meta || {};
+  const { navigate, onSelect, onDelete, canDelete } = table.options.meta || {};
   return (
     <Stack direction="row" spacing={1} justifyContent="flex-end">
+      {onSelect && (
+        <IconButton
+          color="info"
+          size="small"
+          title="Ver ficha y exámenes"
+          aria-label="Ver ficha y exámenes del paciente"
+          onClick={() => onSelect(row.original)}
+        >
+          <VisibilityIcon fontSize="small" />
+        </IconButton>
+      )}
       <IconButton
         color="primary"
         size="small"
+        title="Editar paciente"
         data-testid={`button-cliente-editar-${row.original.id}`}
         onClick={() => navigate(`/pacientes/${row.original.id}/editar`)}
         sx={{ "&:hover": { backgroundColor: "rgba(102, 126, 234, 0.1)" } }}
       >
-        <EditIcon />
+        <EditIcon fontSize="small" />
       </IconButton>
-      <IconButton
-        color="error"
-        size="small"
-        data-testid={`button-cliente-eliminar-${row.original.id}`}
-        onClick={() => onDelete(row.original.id, row.original.nombre)}
-        sx={{ "&:hover": { backgroundColor: "rgba(211, 47, 47, 0.1)" } }}
-      >
-        <DeleteIcon />
-      </IconButton>
+      {canDelete && onDelete && (
+        <IconButton
+          color="error"
+          size="small"
+          title="Eliminar paciente"
+          data-testid={`button-cliente-eliminar-${row.original.id}`}
+          onClick={() => onDelete(row.original.id, formatFullName(row.original))}
+          sx={{ "&:hover": { backgroundColor: "rgba(211, 47, 47, 0.1)" } }}
+        >
+          <DeleteIcon fontSize="small" />
+        </IconButton>
+      )}
     </Stack>
   );
 }
 
-export default function PacientesTabList({ items, onDelete }) {
+export default function PacientesTabList({
+  items,
+  onSelect,
+  onDelete,
+  canDelete = false,
+}) {
   const navigate = useNavigate();
   const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
   const [pacienteToDelete, setPacienteToDelete] = useState(null);
@@ -104,7 +128,7 @@ export default function PacientesTabList({ items, onDelete }) {
   }, []);
 
   const handleDeleteConfirm = () => {
-    if (pacienteToDelete) {
+    if (pacienteToDelete && onDelete) {
       onDelete(pacienteToDelete.id);
       setOpenDeleteDialog(false);
       setPacienteToDelete(null);
@@ -121,13 +145,13 @@ export default function PacientesTabList({ items, onDelete }) {
       {
         accessorKey: "primer_nombre",
         header: "Nombre Completo",
-        size: 250,
+        size: 240,
         Cell: PacienteNombreCell,
       },
       {
         accessorKey: "rut",
         header: "RUT",
-        size: 120,
+        size: 130,
       },
       {
         accessorKey: "email",
@@ -138,7 +162,7 @@ export default function PacientesTabList({ items, onDelete }) {
       {
         accessorKey: "telefono",
         header: "Teléfono",
-        size: 150,
+        size: 140,
         Cell: PacienteTelefonoCell,
       },
       {
@@ -150,7 +174,7 @@ export default function PacientesTabList({ items, onDelete }) {
       {
         id: "acciones",
         header: "Acciones",
-        size: 120,
+        size: 140,
         enableColumnFilter: false,
         enableSorting: false,
         enableColumnActions: false,
@@ -165,9 +189,16 @@ export default function PacientesTabList({ items, onDelete }) {
       <StyledDataTable
         columns={columns}
         data={items}
-        meta={{ navigate, onDelete: handleDeleteClick }}
+        enableTopToolbar
+        enableGlobalFilter
+        meta={{
+          navigate,
+          onSelect,
+          onDelete: handleDeleteClick,
+          canDelete,
+        }}
         displayColumnDefOptions={{
-          "mrt-row-actions": { size: 120 },
+          "mrt-row-actions": { size: 140 },
         }}
       />
 

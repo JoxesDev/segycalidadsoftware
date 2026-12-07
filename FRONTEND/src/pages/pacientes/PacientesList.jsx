@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { api } from "../../lib/api";
 import {
   Card,
@@ -21,13 +21,14 @@ import ListIcon from "@mui/icons-material/List";
 import { useAuth } from "../../hooks/useAuth";
 import { toast } from "sonner";
 import PacientesTabCreate from "./PacientesTabCreate";
+import PacientesTabList from "./PacientesTabList";
 import { formatRut, RutFormat } from "@fdograph/rut-utilities";
 import { normalizeRut } from "../../lib/utils";
 import { buildPacienteFormValues } from "../../lib/pacienteDefaults";
 import ExamenesTabList from "../examenes/ExamenesTabList";
 import ExamenForm from "../examenes/ExamenForm";
 
-function PacienteInfoCard({ paciente, onEdit }) {
+function PacienteInfoCard({ paciente, onEdit, onClear }) {
   const fullName = `${paciente.primer_nombre} ${paciente.apellido_paterno} ${
     paciente.apellido_materno || ""
   }`.trim();
@@ -68,9 +69,14 @@ function PacienteInfoCard({ paciente, onEdit }) {
               )}
             </Stack>
           </Box>
-          <Button variant="outlined" startIcon={<EditIcon />} onClick={onEdit}>
-            Editar Paciente
-          </Button>
+          <Stack direction="row" spacing={1}>
+            <Button variant="outlined" onClick={onClear}>
+              Ver Listado
+            </Button>
+            <Button variant="outlined" startIcon={<EditIcon />} onClick={onEdit}>
+              Editar Paciente
+            </Button>
+          </Stack>
         </Stack>
       </Box>
     </Card>
@@ -131,7 +137,40 @@ function PacienteExamenesCard({
   );
 }
 
+function PacientesTableCard({
+  pacientes,
+  loadingList,
+  onSelect,
+  onDelete,
+  canDelete,
+}) {
+  return (
+    <Card sx={{ boxShadow: "0 2px 8px rgba(0,0,0,0.1)" }}>
+      <Box sx={{ p: 3 }}>
+        <Typography variant="h6" sx={{ fontWeight: 600, mb: 2 }}>
+          Lista de Pacientes ({pacientes.length})
+        </Typography>
+        {loadingList ? (
+          <Stack spacing={2} alignItems="center" sx={{ py: 4 }}>
+            <CircularProgress />
+            <Typography>Cargando pacientes...</Typography>
+          </Stack>
+        ) : (
+          <PacientesTabList
+            items={pacientes}
+            onSelect={onSelect}
+            onDelete={onDelete}
+            canDelete={canDelete}
+          />
+        )}
+      </Box>
+    </Card>
+  );
+}
+
 export default function PacientesList() {
+  const [pacientes, setPacientes] = useState([]);
+  const [loadingList, setLoadingList] = useState(true);
   const [searching, setSearching] = useState(false);
   const [pacienteEncontrado, setPacienteEncontrado] = useState(null);
   const [examenesPaciente, setExamenesPaciente] = useState([]);
@@ -143,6 +182,22 @@ export default function PacientesList() {
   const [busquedaRealizada, setBusquedaRealizada] = useState(false);
   const { role } = useAuth();
 
+  const loadPacientes = useCallback(async () => {
+    try {
+      setLoadingList(true);
+      const { data } = await api.get("/pacientes");
+      setPacientes(data || []);
+    } catch (error) {
+      console.error("Error al cargar pacientes:", error);
+    } finally {
+      setLoadingList(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadPacientes();
+  }, [loadPacientes]);
+
   const fetchExamenesPaciente = async (pacienteId) => {
     try {
       const { data } = await api.get(`/examenes/paciente/${pacienteId}`);
@@ -150,6 +205,30 @@ export default function PacientesList() {
     } catch (error) {
       console.error("Error al cargar exámenes:", error);
       setExamenesPaciente([]);
+    }
+  };
+
+  const handleSelectPaciente = async (paciente) => {
+    setPacienteEncontrado(paciente);
+    setRutBuscado(paciente.rut ? formatRut(paciente.rut, RutFormat.DOTS_DASH) : "");
+    setMostrarFormulario(false);
+    setEditandoPaciente(false);
+    setBusquedaRealizada(false);
+    setTabExamenes(0);
+    await fetchExamenesPaciente(paciente.id);
+  };
+
+  const handleDeletePaciente = async (id) => {
+    try {
+      await api.delete(`/pacientes/${id}`);
+      toast.success("Paciente eliminado exitosamente");
+      if (pacienteEncontrado?.id === id) {
+        setPacienteEncontrado(null);
+        setExamenesPaciente([]);
+      }
+      await loadPacientes();
+    } catch {
+      // El error ya se maneja en el interceptor
     }
   };
 
@@ -189,6 +268,7 @@ export default function PacientesList() {
   const refreshOrResetAfterSave = async () => {
     setMostrarFormulario(false);
     setEditandoPaciente(false);
+    await loadPacientes();
     if (rutBuscado) {
       await buscarPorRut();
     } else {
@@ -202,6 +282,14 @@ export default function PacientesList() {
     if (rutBuscado) {
       await buscarPorRut();
     }
+  };
+
+  const handleClearSelection = () => {
+    setPacienteEncontrado(null);
+    setExamenesPaciente([]);
+    setRutBuscado("");
+    setBusquedaRealizada(false);
+    setTabExamenes(0);
   };
 
   const handleExamenEdit = (examenId) => {
@@ -230,6 +318,8 @@ export default function PacientesList() {
     }
   };
 
+  const showTable = !mostrarFormulario && !editandoPaciente && !pacienteEncontrado;
+
   return (
     <Stack spacing={3}>
       <div className="flex flex-row gap-4">
@@ -239,7 +329,8 @@ export default function PacientesList() {
             Gestión de Pacientes
           </Typography>
           <Typography variant="body" className="!pt-1 !mt-0 text-gray-800">
-            Busca un paciente por RUT para ver su información y exámenes médicos.
+            Visualiza el listado de pacientes o busca por RUT para ver su
+            información y exámenes médicos.
           </Typography>
         </div>
       </div>
@@ -302,6 +393,7 @@ export default function PacientesList() {
         <>
           <PacienteInfoCard
             paciente={pacienteEncontrado}
+            onClear={handleClearSelection}
             onEdit={() => {
               setEditandoPaciente(true);
               setMostrarFormulario(false);
@@ -337,6 +429,16 @@ export default function PacientesList() {
             </Button>
           </Box>
         </Card>
+      )}
+
+      {showTable && (
+        <PacientesTableCard
+          pacientes={pacientes}
+          loadingList={loadingList}
+          onSelect={handleSelectPaciente}
+          onDelete={handleDeletePaciente}
+          canDelete={role === "admin"}
+        />
       )}
 
       {mostrarFormulario && !editandoPaciente && (
